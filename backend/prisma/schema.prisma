@@ -1,0 +1,72 @@
+// Data model for the Event Ticket Booking API.
+// Money is stored as integer cents to avoid floating-point rounding errors.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique // stored trimmed and lower-cased
+  passwordHash String
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+}
+
+model Event {
+  id             Int       @id @default(autoincrement())
+  code           String    @unique // stored trimmed and upper-cased
+  name           String
+  venue          String
+  category       Category
+  startsAt       DateTime
+  priceCents     Int
+  seatsAvailable Int
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  bookings       Booking[]
+
+  @@index([startsAt])
+}
+
+model Booking {
+  id              Int           @id @default(autoincrement())
+  userId          Int
+  eventId         Int
+  tickets         Int
+  unitPriceCents  Int // ticket price at the time of booking
+  totalPriceCents Int
+  status          BookingStatus @default(CONFIRMED)
+  bookedAt        DateTime      @default(now())
+  cancelledAt     DateTime?
+  // Restrict: deleting a user or event must not silently erase booking history.
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event           Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([eventId])
+}

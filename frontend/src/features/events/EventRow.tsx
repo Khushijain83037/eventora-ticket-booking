@@ -41,7 +41,8 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
             event.seatsAvailable === 0 ? 'text-muted' : low ? 'font-semibold text-warn' : 'text-ink-soft'
           }`}
         >
-          {seatsLabel(event.seatsAvailable)}
+          {/* When sold out, the disabled button already says so. */}
+          {event.seatsAvailable > 0 ? seatsLabel(event.seatsAvailable) : ''}
         </p>
         <div className="ml-auto sm:ml-0 sm:text-right">
           {canBook ? (

@@ -1,0 +1,19 @@
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+
+# Secrets: never commit real env files
+.env
+.env.*
+!.env.example
+
+# Assessment brief (not part of the submission)
+*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

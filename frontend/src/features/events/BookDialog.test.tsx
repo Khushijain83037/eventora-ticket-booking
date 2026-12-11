@@ -28,7 +28,10 @@ const ticketInput = () => screen.getByRole('spinbutton', { name: 'Tickets' });
 const confirm = () => screen.getByRole('button', { name: /confirm booking/i });
 
 describe('BookDialog', () => {
-  beforeEach(() => bookTickets.mockReset());
+  // Braces matter: Vitest runs a function returned from beforeEach as teardown.
+  beforeEach(() => {
+    bookTickets.mockReset();
+  });
 
   it('starts at one ticket and shows the total', () => {
     setup();

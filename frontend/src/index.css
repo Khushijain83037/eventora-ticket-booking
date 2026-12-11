@@ -1,0 +1,85 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Every colour, font and radius in the app comes from here,
+ * so components use names (bg-paper, text-muted, border-line) instead of raw values.
+ * Palette: near-black ink on warm-grey canvas, one signal red for primary actions,
+ * and status colours used only for status.
+ */
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+
+  --color-ink: #111317;
+  --color-ink-soft: #2b2f36;
+  --color-muted: #5a616d;
+  --color-subtle: #8a909a;
+  --color-line: #e1e2e5;
+  --color-line-strong: #c9ccd1;
+  --color-canvas: #f3f3f0;
+  --color-paper: #ffffff;
+
+  --color-signal: #d42a1f;
+  --color-signal-hover: #b3221a;
+  --color-signal-soft: #fdeceb;
+
+  --color-ok: #0b6b3a;
+  --color-ok-soft: #e9f6ee;
+  --color-warn: #a14a00;
+  --color-warn-soft: #fff4e5;
+  --color-danger: #b3221a;
+  --color-danger-soft: #fdeceb;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --shadow-pop: 0 1px 2px rgb(17 19 23 / 0.06), 0 8px 24px rgb(17 19 23 / 0.12);
+
+  --animate-spin-slow: spin 0.8s linear infinite;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  /* One visible focus style for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-signal-soft);
+  }
+  dialog::backdrop {
+    background: rgb(17 19 23 / 0.55);
+  }
+}
+
+@layer components {
+  /* Condensed headline style, like box-office signage. */
+  .display {
+    font-stretch: 72%;
+    font-weight: 780;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

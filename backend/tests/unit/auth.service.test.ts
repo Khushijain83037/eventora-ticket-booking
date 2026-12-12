@@ -61,6 +61,8 @@ describe('AuthService', () => {
       ['an invalid email', { ...valid, email: 'not-an-email' }],
       ['a password shorter than 8 characters', { ...valid, password: 'short' }],
       ['a non-string password', { ...valid, password: 12345678 }],
+      // bcrypt reads only 72 bytes: 19 emoji are 19 characters but 76 bytes.
+      ['a password longer than 72 bytes', { ...valid, password: '😀'.repeat(19) }],
       ['no body at all', undefined],
     ])('rejects %s', async (_label, input) => {
       await expect(auth.register(input)).rejects.toThrow(ValidationError);

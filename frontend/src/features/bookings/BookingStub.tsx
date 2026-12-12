@@ -38,7 +38,7 @@ export function BookingStub({ booking, state, cancellable, onCancel }: BookingSt
       await navigator.clipboard.writeText(ref);
       notify(`Copied ${ref}`);
     } catch {
-      notify(`Couldn't copy. Your reference is ${ref}`);
+      notify(`Couldn't copy. Your reference is ${ref}`, 'error');
     }
   }
 

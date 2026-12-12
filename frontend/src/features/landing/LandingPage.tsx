@@ -30,6 +30,7 @@ import { recommend } from '../../lib/recommend';
 import { isThisWeekend, weekendRange } from '../../lib/weekend';
 import { BookDialog } from '../events/BookDialog';
 import { EventCard } from '../events/EventCard';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 const CATEGORY_LINKS: { value: Category; label: string; icon: ReactNode }[] = [
   { value: 'CONCERT', label: 'Music', icon: <MusicIcon size={17} /> },
@@ -50,6 +51,7 @@ const inCityOf = (city: string) => (e: EventItem) => e.venue.toLowerCase().inclu
  * to log in where the event lists would be.
  */
 export function LandingPage() {
+  usePageTitle();
   const { user } = useAuth();
   const { city } = useCity();
   const events = useResource(

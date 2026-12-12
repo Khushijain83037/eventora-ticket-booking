@@ -10,6 +10,8 @@ interface CityState {
   city: string | null;
   setCity: (city: string | null) => void;
   openPicker: () => void;
+  /** False until the visitor has chosen a city or all cities. */
+  asked: boolean;
 }
 
 const CityContext = createContext<CityState | null>(null);
@@ -24,10 +26,10 @@ function read(): string | null | undefined {
   }
 }
 
-/** Remembers the visitor's city and asks for it on the first visit. */
+/** Remembers the visitor's city. The site layout asks for it on the first visit. */
 export function CityProvider({ children }: { children: ReactNode }) {
   const [stored, setStored] = useState<string | null | undefined>(read);
-  const [pickerOpen, setPickerOpen] = useState(stored === undefined);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const setCity = useCallback((city: string | null) => {
     try {
@@ -40,7 +42,7 @@ export function CityProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<CityState>(
-    () => ({ city: stored ?? null, setCity, openPicker: () => setPickerOpen(true) }),
+    () => ({ city: stored ?? null, setCity, openPicker: () => setPickerOpen(true), asked: stored !== undefined }),
     [stored, setCity],
   );
 

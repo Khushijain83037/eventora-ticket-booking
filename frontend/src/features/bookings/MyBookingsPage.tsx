@@ -14,10 +14,12 @@ import { formatDateTime, formatPrice } from '../../lib/format';
 import { useNow } from '../../lib/useNow';
 import { useResource } from '../../lib/useResource';
 import { BookingStub } from './BookingStub';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 type View = BookingState;
 
 export function MyBookingsPage() {
+  usePageTitle('My bookings');
   const bookings = useResource((signal) => api.myBookings(signal).then((r) => r.bookings), 'mine');
   const now = useNow();
   const [view, setView] = useState<View>('upcoming');

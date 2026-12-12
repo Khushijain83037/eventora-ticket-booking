@@ -11,8 +11,10 @@ import { MyBookingsPage } from './features/bookings/MyBookingsPage';
 import { EventDetailsPage } from './features/events/EventDetailsPage';
 import { EventsPage } from './features/events/EventsPage';
 import { LandingPage } from './features/landing/LandingPage';
+import { usePageTitle } from './lib/usePageTitle';
 
 function NotFound() {
+  usePageTitle('Page not found');
   return (
     <div className="mx-auto max-w-md px-4 py-20 text-center">
       <p className="font-mono text-sm text-signal">404</p>

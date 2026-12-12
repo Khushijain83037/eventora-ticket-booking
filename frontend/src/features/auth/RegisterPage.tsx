@@ -8,8 +8,10 @@ import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
 import { Notice } from '../../components/ui/States';
 import { validateRegistration, type RegistrationErrors } from '../../lib/registration';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 export function RegisterPage() {
+  usePageTitle('Create account');
   const { register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

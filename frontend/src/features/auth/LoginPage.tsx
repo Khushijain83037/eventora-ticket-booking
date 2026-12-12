@@ -7,8 +7,10 @@ import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
 import { Notice } from '../../components/ui/States';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 export function LoginPage() {
+  usePageTitle('Log in');
   const { login, sessionExpired } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

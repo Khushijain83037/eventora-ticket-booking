@@ -12,6 +12,7 @@ import { rangeEndIso, rangeStartIso, rupeesToCents } from '../../lib/format';
 import { CATEGORIES } from '../../lib/labels';
 import { useSaved } from '../../lib/saved';
 import { useNow } from '../../lib/useNow';
+import { usePageTitle } from '../../lib/usePageTitle';
 import { useResource } from '../../lib/useResource';
 import { BookDialog } from './BookDialog';
 import { EMPTY_FILTERS, EventFilters, type FilterValues } from './EventFilters';
@@ -39,6 +40,7 @@ function toSearch(v: FilterValues): EventSearch {
 
 export function EventsPage() {
   const [params, setParams] = useSearchParams();
+  usePageTitle(params.has('saved') ? 'Saved events' : 'Events');
   const filters = readFilters(params);
   const filtering = KEYS.some((k) => filters[k]);
   const query = params.toString();
@@ -152,7 +154,7 @@ export function EventsPage() {
                 ? events.status === 'loading'
                   ? 'Loading events…'
                   : ''
-                : `${total} ${total === 1 ? 'event' : 'events'}${filtering ? ' match your search' : ' on sale'}${byCity ? ` in ${city}` : ''}`}
+                : `${total} ${total === 1 ? 'event' : 'events'}${filtering ? ' match your search' : ''}${byCity ? ` in ${city}` : ''}`}
             </p>
           </div>
           {city && !filters.venue && (

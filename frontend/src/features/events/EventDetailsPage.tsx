@@ -17,6 +17,7 @@ import { useNow } from '../../lib/useNow';
 import { useResource } from '../../lib/useResource';
 import { BookDialog } from './BookDialog';
 import { EventCard } from './EventCard';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 const wrap = 'mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-12';
 
@@ -28,6 +29,7 @@ export function EventDetailsPage() {
   const { id } = useParams();
   const events = useResource((signal) => api.listEvents(signal).then((r) => r.events), 'events-all');
   const event = events.data?.find((e) => String(e.id) === id);
+  usePageTitle(event?.name ?? (events.data ? 'Event not found' : 'Event'));
 
   if (events.status === 'error' && !events.data) {
     return (

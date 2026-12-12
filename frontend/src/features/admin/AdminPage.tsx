@@ -15,6 +15,7 @@ import { CATEGORIES, categoryLabel } from '../../lib/labels';
 import { useNow } from '../../lib/useNow';
 import { useResource } from '../../lib/useResource';
 import { EventFormDialog } from './EventFormDialog';
+import { usePageTitle } from '../../lib/usePageTitle';
 
 const PAGE_SIZE = 10;
 
@@ -25,6 +26,7 @@ const statusBadge: Record<EventStatus, { tone: 'ok' | 'neutral' | 'danger'; labe
 };
 
 export function AdminPage() {
+  usePageTitle('Manage events');
   const events = useResource((signal) => api.listEvents(signal).then((r) => r.events), 'admin-events');
   const { notify } = useToast();
   const now = useNow();

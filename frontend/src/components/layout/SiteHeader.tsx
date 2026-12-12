@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
 import { useCity } from '../../city/CityContext';
 import { useSaved } from '../../lib/saved';
 import { ChevronDownIcon, CloseIcon, EditIcon, HeartIcon, LogoutIcon, MenuIcon, PinIcon, SearchIcon, TicketIcon } from '../icons';
 import { Brand } from './Brand';
+import { Dropdown, DropdownButton, DropdownLink } from '../ui/Dropdown';
 
 const NAV = [
   { label: 'Explore Events', category: '' },
@@ -158,27 +159,6 @@ export function SiteHeader() {
 
 /** Initials button with the account links: bookings, saved, admin and log out. */
 function AccountMenu({ name, email, admin, onLogout }: { name: string; email: string; admin: boolean; onLogout: () => void }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const location = useLocation();
-
-  useEffect(() => setOpen(false), [location.pathname, location.search]);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
   const initials = name
     .split(/\s+/)
     .map((p) => p[0])
@@ -186,48 +166,31 @@ function AccountMenu({ name, email, admin, onLogout }: { name: string; email: st
     .join('')
     .toUpperCase();
 
-  const item = 'flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm text-ink-soft transition-colors duration-150 hover:bg-raised hover:text-ink';
-
   return (
-    <div ref={ref} className="relative ml-1.5">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label={`Account menu for ${name}`}
-        className="inline-flex size-9 items-center justify-center rounded-full bg-sun text-[13px] font-bold text-ink ring-offset-2 ring-offset-canvas transition hover:ring-2 hover:ring-line-strong"
+    <div className="ml-1.5">
+      <Dropdown
+        trigger={(props) => (
+          <button
+            type="button"
+            {...props}
+            aria-label={`Account menu for ${name}`}
+            className="inline-flex size-9 items-center justify-center rounded-full bg-sun text-[13px] font-bold text-ink ring-offset-2 ring-offset-canvas transition hover:ring-2 hover:ring-line-strong"
+          >
+            {initials}
+          </button>
+        )}
       >
-        {initials}
-      </button>
-      {open && (
-        <div role="menu" className="animate-pop absolute right-0 top-12 w-60 rounded-lg border border-line bg-paper p-1.5 shadow-pop">
-          <div className="px-3 pb-2 pt-1.5">
-            <p className="text-sm font-semibold">{name}</p>
-            <p className="truncate text-[13px] text-muted">{email}</p>
-          </div>
-          <div className="border-t border-line pt-1.5">
-            <Link role="menuitem" to="/bookings" className={item}>
-              <TicketIcon size={16} />
-              My bookings
-            </Link>
-            <Link role="menuitem" to="/events?saved=1" className={item}>
-              <HeartIcon size={16} />
-              Saved events
-            </Link>
-            {admin && (
-              <Link role="menuitem" to="/admin" className={item}>
-                <EditIcon size={16} />
-                Manage events
-              </Link>
-            )}
-            <button role="menuitem" type="button" onClick={onLogout} className={item}>
-              <LogoutIcon size={16} />
-              Log out
-            </button>
-          </div>
+        <div className="px-3 pb-2 pt-1.5">
+          <p className="text-sm font-semibold">{name}</p>
+          <p className="truncate text-[13px] text-muted">{email}</p>
         </div>
-      )}
+        <div className="border-t border-line pt-1.5">
+          <DropdownLink to="/bookings" icon={<TicketIcon size={16} />}>My bookings</DropdownLink>
+          <DropdownLink to="/events?saved=1" icon={<HeartIcon size={16} />}>Saved events</DropdownLink>
+          {admin && <DropdownLink to="/admin" icon={<EditIcon size={16} />}>Manage events</DropdownLink>}
+          <DropdownButton onClick={onLogout} icon={<LogoutIcon size={16} />}>Log out</DropdownButton>
+        </div>
+      </Dropdown>
     </div>
   );
 }

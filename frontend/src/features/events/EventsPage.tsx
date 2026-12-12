@@ -6,7 +6,8 @@ import { useCity } from '../../city/CityContext';
 import type { Category, EventItem, EventSearch } from '../../api/types';
 import { CalendarIcon, FilterIcon, HeartIcon, PinIcon, SearchIcon } from '../../components/icons';
 import { Button } from '../../components/ui/Button';
-import { EmptyState, ErrorState, LoadingRows } from '../../components/ui/States';
+import { LoadingGrid } from '../../components/ui/Skeleton';
+import { EmptyState, ErrorState } from '../../components/ui/States';
 import { rangeEndIso, rangeStartIso, rupeesToCents } from '../../lib/format';
 import { CATEGORIES } from '../../lib/labels';
 import { useSaved } from '../../lib/saved';
@@ -173,7 +174,7 @@ export function EventsPage() {
           <ErrorState title="Events couldn't be loaded" message={events.error.message} onRetry={events.reload} />
         )}
 
-        {events.status === 'loading' && !events.data && <LoadingRows rows={4} label="Loading events" />}
+        {events.status === 'loading' && !events.data && <LoadingGrid label="Loading events" count={6} className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3" />}
 
         {events.data && total === 0 && (
           savedOnly ? (

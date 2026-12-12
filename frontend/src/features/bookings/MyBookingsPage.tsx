@@ -9,12 +9,13 @@ import { Segmented } from '../../components/ui/Segmented';
 import { EmptyState, ErrorState, LoadingRows, Notice } from '../../components/ui/States';
 import { useToast } from '../../components/ui/Toast';
 import { canCancel } from '../../lib/booking';
+import { bookingState, type BookingState } from '../../lib/eventDetails';
 import { formatDateTime, formatPrice } from '../../lib/format';
 import { useNow } from '../../lib/useNow';
 import { useResource } from '../../lib/useResource';
 import { BookingStub } from './BookingStub';
 
-type View = 'upcoming' | 'past';
+type View = BookingState;
 
 export function MyBookingsPage() {
   const bookings = useResource((signal) => api.myBookings(signal).then((r) => r.bookings), 'mine');
@@ -22,16 +23,18 @@ export function MyBookingsPage() {
   const [view, setView] = useState<View>('upcoming');
   const [cancelling, setCancelling] = useState<Booking | null>(null);
 
-  const { upcoming, past } = useMemo(() => {
+  const groups = useMemo(() => {
     const list = bookings.data ?? [];
-    const isUpcoming = (b: Booking) => b.status === 'CONFIRMED' && new Date(b.event.startsAt) > now;
+    const of = (state: BookingState) => list.filter((b) => bookingState(b, now) === state);
     return {
-      upcoming: list.filter(isUpcoming).sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt)),
-      past: list.filter((b) => !isUpcoming(b)).sort((a, b) => b.event.startsAt.localeCompare(a.event.startsAt)),
+      // Soonest first for what's coming; most recent first for the rest.
+      upcoming: of('upcoming').sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt)),
+      completed: of('completed').sort((a, b) => b.event.startsAt.localeCompare(a.event.startsAt)),
+      cancelled: of('cancelled').sort((a, b) => b.event.startsAt.localeCompare(a.event.startsAt)),
     };
   }, [bookings.data, now]);
 
-  const shown = view === 'upcoming' ? upcoming : past;
+  const shown = groups[view];
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
@@ -46,8 +49,9 @@ export function MyBookingsPage() {
             value={view}
             onChange={setView}
             options={[
-              { value: 'upcoming', label: 'Upcoming', count: upcoming.length },
-              { value: 'past', label: 'Past and cancelled', count: past.length },
+              { value: 'upcoming', label: 'Upcoming', count: groups.upcoming.length },
+              { value: 'completed', label: 'Completed', count: groups.completed.length },
+              { value: 'cancelled', label: 'Cancelled', count: groups.cancelled.length },
             ]}
           />
         )}
@@ -65,7 +69,7 @@ export function MyBookingsPage() {
           action={
             <Link
               to="/events"
-              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-signal px-4 text-[15px] font-medium text-white hover:bg-signal-hover"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-signal px-4 text-[15px] font-semibold text-white shadow-button hover:bg-signal-hover"
             >
               Browse events
               <ArrowRightIcon size={16} />
@@ -77,15 +81,15 @@ export function MyBookingsPage() {
       )}
 
       {bookings.data && bookings.data.length > 0 && shown.length === 0 && (
-        <EmptyState icon={<TicketIcon />} title={view === 'upcoming' ? 'Nothing coming up' : 'No past or cancelled bookings'}>
-          {view === 'upcoming' ? 'Your confirmed tickets for future events will show here.' : 'Bookings move here after the event or once cancelled.'}
+        <EmptyState icon={<TicketIcon />} title={emptyCopy[view].title}>
+          {emptyCopy[view].text}
         </EmptyState>
       )}
 
       {shown.length > 0 && (
         <ul className="space-y-3">
           {shown.map((b) => (
-            <BookingStub key={b.id} booking={b} cancellable={canCancel(b, now)} onCancel={setCancelling} />
+            <BookingStub key={b.id} booking={b} state={view} cancellable={canCancel(b, now)} onCancel={setCancelling} />
           ))}
         </ul>
       )}
@@ -94,6 +98,12 @@ export function MyBookingsPage() {
     </div>
   );
 }
+
+const emptyCopy: Record<View, { title: string; text: string }> = {
+  upcoming: { title: 'Nothing coming up', text: 'Your confirmed tickets for future events will show here.' },
+  completed: { title: 'No completed events yet', text: 'Bookings move here once their event has started.' },
+  cancelled: { title: 'No cancelled bookings', text: 'Bookings you cancel are kept here for your records.' },
+};
 
 function CancelDialog({ booking, onClose, onCancelled }: { booking: Booking | null; onClose: () => void; onCancelled: () => void }) {
   const { notify } = useToast();

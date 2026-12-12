@@ -17,6 +17,7 @@ import {
   SparklesIcon,
   TrophyIcon,
 } from '../../components/icons';
+import { LoadingGrid } from '../../components/ui/Skeleton';
 import { ErrorState } from '../../components/ui/States';
 import { CITIES } from '../../lib/cities';
 import { categoryImage } from '../../lib/eventImages';
@@ -25,6 +26,7 @@ import { categoryLabel } from '../../lib/labels';
 import { useSaved } from '../../lib/saved';
 import { useNow } from '../../lib/useNow';
 import { useResource } from '../../lib/useResource';
+import { recommend } from '../../lib/recommend';
 import { isThisWeekend, weekendRange } from '../../lib/weekend';
 import { BookDialog } from '../events/BookDialog';
 import { EventCard } from '../events/EventCard';
@@ -59,11 +61,13 @@ export function LandingPage() {
     [events.data],
   );
   const next = city ? all.find(inCityOf(city)) ?? all[0] : all[0];
+  const savedIds = useSaved(user?.id ?? null).ids;
+  const hasPicks = useMemo(() => recommend(all, savedIds, new Date(), 1).length > 0, [all, savedIds]);
 
   return (
     <>
       {/* Keyed by city so the search's city field follows a new choice. */}
-      <Hero key={city ?? ''} city={city} next={next} />
+      <Hero key={city ?? ''} city={city} next={next} count={user && events.data ? (city ? all.filter(inCityOf(city)).length : all.length) : null} />
       <CategoryStrip />
       {user ? (
         <SignedInSections events={events} all={all} city={city} userId={user.id} />
@@ -72,15 +76,15 @@ export function LandingPage() {
       )}
       <YearEndBanner city={city} />
       {/* When the city band is last, it meets the footer with no gap. */}
-      <Cities all={all} signedIn={Boolean(user)} last={!user || !events.data} />
-      {user && events.data && <Discover all={all} userId={user.id} onReload={events.reload} />}
+      <Cities all={all} signedIn={Boolean(user)} last={!hasPicks} />
+      {user && hasPicks && <Discover all={all} userId={user.id} onReload={events.reload} />}
     </>
   );
 }
 
 /* ---------- Hero ---------- */
 
-function Hero({ city, next }: { city: string | null; next?: EventItem }) {
+function Hero({ city, next, count }: { city: string | null; next?: EventItem; count: number | null }) {
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [where, setWhere] = useState(city ?? '');
@@ -105,10 +109,10 @@ function Hero({ city, next }: { city: string | null; next?: EventItem }) {
     <section className={`${wrap} grid grid-cols-1 items-center gap-8 pb-10 pt-8 lg:grid-cols-12 lg:gap-12 lg:pb-14 lg:pt-12`}>
       <div className="lg:col-span-6 xl:col-span-5">
         <h1 className="display text-[34px] sm:text-[44px] lg:text-[48px]">
-          Tonight's gig, Saturday's stand-up, next month's festival.
+          Your next great experience starts here.
         </h1>
         <p className="mt-4 max-w-[46ch] text-base text-muted">
-          Live events across India with real-time seat counts. Pick your tickets, see the total, and you're booked.
+          Gigs, stand-up, festivals and workshops across India, with live seat counts and the full price shown before you book.
         </p>
 
         <form
@@ -150,6 +154,12 @@ function Hero({ city, next }: { city: string | null; next?: EventItem }) {
             </button>
           </div>
         </form>
+        {count !== null && (
+          <p className="mt-3 text-sm text-muted">
+            <span className="tabular font-semibold text-ink">{count}</span> {count === 1 ? 'event' : 'events'} listed
+            {city ? ` in ${city}` : ' across all cities'}
+          </p>
+        )}
       </div>
 
       {/* Photo: wide on desktop, cropped tighter on phones. A yellow block offsets it for the brand. */}
@@ -355,18 +365,7 @@ function SignedInSections({ events, all, city, userId }: { events: EventsResourc
 }
 
 function SectionsSkeleton() {
-  return (
-    <div role="status" aria-label="Loading events" className={`${wrap} mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4`}>
-      {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} aria-hidden="true">
-          <div className="aspect-[4/3] animate-pulse rounded-lg bg-raised" />
-          <div className="mt-3 h-3 w-1/3 animate-pulse rounded bg-raised" />
-          <div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-raised" />
-          <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-raised" />
-        </div>
-      ))}
-    </div>
-  );
+  return <LoadingGrid label="Loading events" className={`${wrap} mt-12 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4`} />;
 }
 
 /* ---------- Guest prompt ---------- */
@@ -509,38 +508,28 @@ function Cities({ all, signedIn, last }: { all: EventItem[]; signedIn: boolean; 
 
 /* ---------- Recommendations ---------- */
 
-/**
- * Picks based on saved events when there are any (same categories, not
- * already saved); otherwise one upcoming event from each category.
- */
+/** Shown only once the visitor has saved enough events to base picks on. */
 function Discover({ all, userId, onReload }: { all: EventItem[]; userId: number; onReload: () => void }) {
   const now = useNow();
   const saved = useSaved(userId);
   const [booking, setBooking] = useState<EventItem | null>(null);
-
-  const { title, note, picks } = useMemo(() => {
-    const upcoming = all.filter((e) => new Date(e.startsAt) > now);
-    const savedEvents = upcoming.filter((e) => saved.ids.includes(e.id));
-    if (savedEvents.length) {
-      const liked = new Set(savedEvents.map((e) => e.category));
-      const picks = upcoming.filter((e) => liked.has(e.category) && !saved.ids.includes(e.id)).slice(0, 4);
-      if (picks.length) {
-        return { title: 'Picked for you', note: `Because you saved ${savedEvents[0]!.name}${savedEvents.length > 1 ? ' and others' : ''}.`, picks };
-      }
-    }
-    const seen = new Set<Category>();
-    const picks = upcoming.filter((e) => !seen.has(e.category) && seen.add(e.category)).slice(0, 4);
-    return { title: 'Discover something new', note: 'One upcoming pick from each category.', picks };
-  }, [all, now, saved.ids]);
+  const picks = useMemo(() => recommend(all, saved.ids, now, 3), [all, saved.ids, now]);
 
   if (picks.length === 0) return null;
 
   return (
-    <section aria-labelledby="discover" className={`${wrap} mt-16 lg:mt-20`}>
-      <div id="discover">
-        <SectionHead title={title} note={note} to="/events" linkLabel="Browse all events" />
+    <section aria-labelledby="discover" className={`${wrap} mt-16 grid grid-cols-1 gap-8 lg:mt-20 lg:grid-cols-12 lg:gap-12`}>
+      <div className="lg:col-span-3">
+        <h2 id="discover" className="display text-[26px] sm:text-[30px]">
+          Picked for you
+        </h2>
+        <p className="mt-2 text-sm text-muted">Based on the {saved.ids.length} events you've saved.</p>
+        <Link to="/events?saved=1" className="mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-ink underline-offset-4 hover:underline">
+          Your saved events
+          <ArrowRightIcon size={15} />
+        </Link>
       </div>
-      <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-9">
         {picks.map((e) => (
           <EventCard key={e.id} event={e} now={now} onBook={setBooking} saved={saved.isSaved(e.id)} onToggleSave={saved.toggle} />
         ))}

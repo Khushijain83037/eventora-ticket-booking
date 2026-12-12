@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api, ApiError } from '../../api/client';
 import type { Booking, EventItem } from '../../api/types';
-import { CheckIcon, MinusIcon, PlusIcon } from '../../components/icons';
+import { CheckIcon, CopyIcon, MinusIcon, PlusIcon } from '../../components/icons';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { Notice } from '../../components/ui/States';
@@ -36,6 +36,7 @@ type Phase = { name: 'editing' } | { name: 'submitting' } | { name: 'done'; book
 function BookForm({ event, onClose, onBooked }: { event: EventItem; onClose: () => void; onBooked: (b: Booking) => void }) {
   const [value, setValue] = useState('1');
   const [phase, setPhase] = useState<Phase>({ name: 'editing' });
+  const [copied, setCopied] = useState(false);
   const inFlight = useRef(false);
   const inputId = useId();
   const errorId = useId();
@@ -79,8 +80,16 @@ function BookForm({ event, onClose, onBooked }: { event: EventItem; onClose: () 
               {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'} booked
             </p>
             <p className="text-sm text-ink-soft">
-              Reference <span className="font-mono">{bookingRef(booking.id)}</span> · {formatPrice(booking.totalPriceCents)} total
+              Reference <span className="font-mono font-semibold">{bookingRef(booking.id)}</span> · {formatPrice(booking.totalPriceCents)} total
             </p>
+            <button
+              type="button"
+              onClick={() => void navigator.clipboard?.writeText(bookingRef(booking.id)).then(() => setCopied(true), () => {})}
+              className="mt-2 inline-flex min-h-8 items-center gap-1.5 rounded-md text-sm font-medium text-ink underline-offset-4 hover:underline"
+            >
+              <CopyIcon size={14} />
+              {copied ? 'Copied' : 'Copy reference'}
+            </button>
           </div>
         </div>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

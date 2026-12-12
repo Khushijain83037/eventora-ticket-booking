@@ -38,6 +38,7 @@ function build(overrides: Partial<AppDeps> = {}) {
     tokens,
     corsOrigins: [ORIGIN],
     authRateLimit: { windowMs: 60_000, max: 100 },
+    logError: () => {},
     ...overrides,
   };
   return { app: createApp(deps), users, store };

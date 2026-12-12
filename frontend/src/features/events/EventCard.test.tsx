@@ -1,10 +1,15 @@
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { makeEvent } from '../../test/fixtures';
 import { EventCard } from './EventCard';
 
 const now = new Date('2026-12-15T12:00:00Z');
+
+// Cards link to the event page, so they need a router around them.
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
 describe('EventCard', () => {
   it('shows the event details', () => {
@@ -64,5 +69,14 @@ describe('EventCard', () => {
     expect(screen.getByText('₹1,500')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Book tickets for Indie Night' }));
     expect(onBook).toHaveBeenCalled();
+  });
+
+  it('links the event name to its details page in both layouts', () => {
+    const { unmount } = render(<EventCard event={makeEvent({ id: 9 })} now={now} onBook={() => {}} />);
+    expect(screen.getByRole('link', { name: 'Indie Night' })).toHaveAttribute('href', '/events/9');
+    unmount();
+
+    render(<EventCard event={makeEvent({ id: 9 })} now={now} onBook={() => {}} variant="compact" />);
+    expect(screen.getByRole('link', { name: 'Indie Night' })).toHaveAttribute('href', '/events/9');
   });
 });

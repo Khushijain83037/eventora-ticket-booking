@@ -11,7 +11,11 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "db:migrate": "prisma migrate dev",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "db:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-db.ps1",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "test:integration": "vitest run tests/integration"
   },
   "keywords": [],
   "author": "",
@@ -49,5 +53,8 @@
   "overrides": {
     "deepmerge-ts": "8.0.2",
     "effect": "3.22.6"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '../../api/client';
+import { useAuth } from '../../auth/AuthContext';
 import { useCity } from '../../city/CityContext';
 import type { Category, EventItem, EventSearch } from '../../api/types';
-import { CalendarIcon, FilterIcon, PinIcon, SearchIcon } from '../../components/icons';
+import { CalendarIcon, FilterIcon, HeartIcon, PinIcon, SearchIcon } from '../../components/icons';
 import { Button } from '../../components/ui/Button';
 import { EmptyState, ErrorState, LoadingRows } from '../../components/ui/States';
 import { rangeEndIso, rangeStartIso, rupeesToCents } from '../../lib/format';
+import { CATEGORIES } from '../../lib/labels';
+import { useSaved } from '../../lib/saved';
 import { useNow } from '../../lib/useNow';
 import { useResource } from '../../lib/useResource';
 import { BookDialog } from './BookDialog';
@@ -47,14 +50,19 @@ export function EventsPage() {
   const [booking, setBooking] = useState<EventItem | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  const { user } = useAuth();
+  const saved = useSaved(user?.id ?? null);
+  const savedOnly = params.has('saved');
   const { city } = useCity();
-  // City is a client-side view over the list; turning it off shows every city.
+  // City and Saved are client-side views over the list; the city one can be switched off.
   const [cityOnly, setCityOnly] = useState(true);
-  const byCity = Boolean(city && cityOnly && !filters.venue);
-  const visible = useMemo(
-    () => (byCity ? (events.data ?? []).filter((e) => e.venue.toLowerCase().includes(city!.toLowerCase())) : (events.data ?? [])),
-    [events.data, byCity, city],
-  );
+  const byCity = Boolean(city && cityOnly && !filters.venue && !savedOnly);
+  const visible = useMemo(() => {
+    let list = events.data ?? [];
+    if (savedOnly) list = list.filter((e) => saved.ids.includes(e.id));
+    if (byCity) list = list.filter((e) => e.venue.toLowerCase().includes(city!.toLowerCase()));
+    return list;
+  }, [events.data, byCity, city, savedOnly, saved.ids]);
   const sorted = useMemo(() => [...visible].sort((a, b) => a.startsAt.localeCompare(b.startsAt)), [visible]);
   const total = visible.length;
 
@@ -65,9 +73,53 @@ export function EventsPage() {
     setFiltersOpen(false);
   };
   const reset = () => setParams(new URLSearchParams());
+  const pickCategory = (category: string) => {
+    const next = new URLSearchParams(params);
+    next.delete('saved');
+    if (category) next.set('category', category);
+    else next.delete('category');
+    setParams(next);
+  };
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl animate-rise gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="mx-auto grid w-full max-w-7xl animate-rise gap-x-8 gap-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <nav aria-label="Categories" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:col-span-2">
+        <ul className="flex gap-2">
+          {[{ value: '', label: 'All' }, ...CATEGORIES].map((c) => {
+            const active = !savedOnly && filters.category === c.value;
+            return (
+              <li key={c.label} className="shrink-0">
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => pickCategory(c.value)}
+                  className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${
+                    active ? 'border-signal bg-signal text-white' : 'border-line-strong text-ink-soft hover:border-ink-soft hover:text-ink'
+                  }`}
+                >
+                  {c.label}
+                </button>
+              </li>
+            );
+          })}
+          {user && (
+            <li className="shrink-0">
+              <button
+                type="button"
+                aria-pressed={savedOnly}
+                onClick={() => setParams(savedOnly ? new URLSearchParams() : new URLSearchParams({ saved: '1' }))}
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors ${
+                  savedOnly ? 'border-signal bg-signal text-white' : 'border-line-strong text-ink-soft hover:border-ink-soft hover:text-ink'
+                }`}
+              >
+                <HeartIcon size={15} filled={savedOnly} />
+                Saved
+              </button>
+            </li>
+          )}
+        </ul>
+      </nav>
+
       <aside aria-label="Filters" className="lg:sticky lg:top-24 lg:self-start">
         <button
           type="button"
@@ -92,7 +144,7 @@ export function EventsPage() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h1 id="events-heading" className="display text-[34px] sm:text-[40px]">
-              {filtering ? 'Search results' : 'Upcoming events'}
+              {savedOnly ? 'Saved events' : filtering ? 'Search results' : 'Upcoming events'}
             </h1>
             <p className="text-[15px] text-muted" aria-live="polite">
               {!events.data
@@ -124,7 +176,11 @@ export function EventsPage() {
         {events.status === 'loading' && !events.data && <LoadingRows rows={4} label="Loading events" />}
 
         {events.data && total === 0 && (
-          byCity && events.data.length > 0 ? (
+          savedOnly ? (
+            <EmptyState icon={<HeartIcon />} title="No saved events yet" action={<Button onClick={reset}>Browse events</Button>}>
+              Tap the heart on any event to keep it here.
+            </EmptyState>
+          ) : byCity && events.data.length > 0 ? (
             <EmptyState
               icon={<PinIcon />}
               title={`Nothing in ${city} right now`}
@@ -159,7 +215,14 @@ export function EventsPage() {
           >
             {sorted.map((e, i) => (
               <li key={e.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-                <EventCard event={e} now={now} onBook={setBooking} priority={i < 3} />
+                <EventCard
+                  event={e}
+                  now={now}
+                  onBook={setBooking}
+                  priority={i < 3}
+                  saved={saved.isSaved(e.id)}
+                  onToggleSave={user ? saved.toggle : undefined}
+                />
               </li>
             ))}
           </ul>

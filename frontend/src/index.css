@@ -1,4 +1,4 @@
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
@@ -9,11 +9,11 @@
  * actions and highlights, green for prices, and status colours only for status.
  */
 @theme {
-  --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
 
-  --color-canvas: #0b0810;
-  --color-paper: #15111c;
+  --color-canvas: #0a0811;
+  --color-paper: #14111c;
   --color-raised: #1e1828;
   --color-ink: #f6f3f9;
   --color-ink-soft: #d6d0de;
@@ -99,8 +99,8 @@
 @layer components {
   .display {
     font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.05;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
   }
   .tabular {
     font-variant-numeric: tabular-nums;

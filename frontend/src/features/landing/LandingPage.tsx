@@ -9,37 +9,90 @@ import {
   BoltIcon,
   CalendarIcon,
   GridIcon,
+  HeartIcon,
+  LaptopIcon,
+  LaughIcon,
   MasksIcon,
   MusicIcon,
-  PinIcon,
+  PaletteIcon,
   PresentationIcon,
   SearchIcon,
   ShieldIcon,
+  SparklesIcon,
+  TagIcon,
   TicketIcon,
   TrophyIcon,
 } from '../../components/icons';
 import { ErrorState } from '../../components/ui/States';
 import { categoryImage } from '../../lib/eventImages';
+import { useSaved } from '../../lib/saved';
 import { useNow } from '../../lib/useNow';
 import { useResource } from '../../lib/useResource';
 import { BookDialog } from '../events/BookDialog';
 import { EventCard } from '../events/EventCard';
 
 const CATEGORY_TILES: { value: Category | ''; label: string; icon: ReactNode }[] = [
-  { value: '', label: 'All events', icon: <GridIcon size={22} /> },
-  { value: 'CONCERT', label: 'Concerts', icon: <MusicIcon size={22} /> },
-  { value: 'CONFERENCE', label: 'Conferences', icon: <PresentationIcon size={22} /> },
-  { value: 'SPORTS', label: 'Sports', icon: <TrophyIcon size={22} /> },
+  { value: '', label: 'All Events', icon: <GridIcon size={22} /> },
+  { value: 'CONCERT', label: 'Music', icon: <MusicIcon size={22} /> },
+  { value: 'COMEDY', label: 'Comedy', icon: <LaughIcon size={22} /> },
+  { value: 'FESTIVAL', label: 'Festivals', icon: <SparklesIcon size={22} /> },
+  { value: 'WORKSHOP', label: 'Workshops', icon: <LaptopIcon size={22} /> },
   { value: 'THEATRE', label: 'Theatre', icon: <MasksIcon size={22} /> },
+  { value: 'SPORTS', label: 'Sports', icon: <TrophyIcon size={22} /> },
+  { value: 'ART', label: 'Art & Culture', icon: <PaletteIcon size={22} /> },
+  { value: 'CONFERENCE', label: 'Conferences', icon: <PresentationIcon size={22} /> },
 ];
 
 /**
- * Public home page. Anyone can see it; events are only fetched for signed-in
+ * Public home page. Anyone can open it; events are fetched only for signed-in
  * visitors because the API requires a login to list them.
  */
 export function LandingPage() {
   const { user } = useAuth();
-  const { city, openPicker } = useCity();
+  const { city } = useCity();
+  const [category, setCategory] = useState<Category | ''>('');
+
+  return (
+    <>
+      <Hero />
+
+      {/* Categories: signed in they filter the lists below; signed out they open the events page. */}
+      <section aria-label="Browse by category" className="mx-auto mt-2 max-w-7xl px-4 sm:px-6">
+        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:grid lg:grid-cols-9">
+          {CATEGORY_TILES.map((c) => {
+            const active = user ? category === c.value : c.value === '';
+            const cls = `flex h-[88px] w-[104px] flex-col items-center justify-center gap-2 rounded-xl border text-[13px] font-semibold transition hover:-translate-y-0.5 lg:w-full ${
+              active ? 'border-signal bg-signal-soft/70 text-ink' : 'border-line bg-paper text-ink-soft hover:border-line-strong hover:text-ink'
+            }`;
+            const icon = <span className={active ? 'text-signal' : 'text-ink-soft'}>{c.icon}</span>;
+            return (
+              <li key={c.label} className="shrink-0 snap-start">
+                {user ? (
+                  <button type="button" aria-pressed={active} onClick={() => setCategory(c.value)} className={cls}>
+                    {icon}
+                    {c.label}
+                  </button>
+                ) : (
+                  <Link to={c.value ? `/events?category=${c.value}` : '/events'} className={cls}>
+                    {icon}
+                    {c.label}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {user ? <SignedInLists city={city} category={category} userId={user.id} /> : <GuestPreview />}
+
+      <Features />
+      <SaveCallout signedIn={Boolean(user)} />
+    </>
+  );
+}
+
+function Hero() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
 
@@ -50,239 +103,230 @@ export function LandingPage() {
   }
 
   return (
-    <>
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden">
-        <img
-          src="/images/hero.webp"
-          alt=""
-          width={1800}
-          height={1000}
-          fetchPriority="high"
-          className="absolute inset-0 -z-10 size-full object-cover object-[70%_center] saturate-150"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-canvas via-canvas/75 to-signal/10" aria-hidden="true" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-canvas to-transparent" aria-hidden="true" />
+    <section className="relative isolate overflow-hidden">
+      {/* Photo sits on the right and fades into the page on the left and bottom. */}
+      <img
+        src="/images/hero.webp"
+        alt=""
+        width={1800}
+        height={900}
+        fetchPriority="high"
+        className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover object-center opacity-50 [mask-image:linear-gradient(to_right,transparent,black_40%)] md:w-[70%] md:opacity-100"
+      />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-canvas from-20% via-canvas/40 via-45% to-transparent to-70%" aria-hidden="true" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-canvas to-transparent" aria-hidden="true" />
 
-        <div className="mx-auto max-w-7xl px-4 pb-14 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:pb-24 lg:pt-24">
-          <div className="max-w-xl">
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:pb-16 lg:pt-16">
+        <div className="max-w-[540px]">
+          <p className="animate-rise inline-flex items-center gap-2 rounded-md border border-signal/30 bg-signal-soft/60 px-3 py-1.5 text-sm font-medium text-signal">
+            <SparklesIcon size={14} />
+            Discover <span aria-hidden="true">•</span> Book <span aria-hidden="true">•</span> Experience
+          </p>
+          <h1 className="display animate-rise mt-5 text-[40px] [animation-delay:60ms] sm:text-[52px] lg:text-[60px]">
+            Find &amp; Book
+            <br />
+            Amazing <span className="accent">Events</span>
+            <br />
+            Near You
+          </h1>
+          <p className="animate-rise mt-4 max-w-md text-[17px] text-ink-soft [animation-delay:120ms]">
+            Concerts, festivals, comedy shows, workshops and more, all in one place.
+          </p>
+
+          <form
+            onSubmit={search}
+            role="search"
+            className="animate-rise mt-7 flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-pop [animation-delay:180ms]"
+          >
+            <SearchIcon size={19} className="shrink-0 text-subtle" />
+            <label htmlFor="hero-search" className="sr-only">
+              Search events
+            </label>
+            <input
+              id="hero-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search events, artists, venues..."
+              className="min-h-11 w-full bg-transparent text-[16px] text-canvas outline-none placeholder:text-subtle"
+            />
             <button
-              type="button"
-              onClick={openPicker}
-              className="animate-rise inline-flex min-h-9 items-center gap-1.5 rounded-full border border-signal/40 bg-signal-soft/70 px-3 text-sm font-medium text-ink backdrop-blur"
+              type="submit"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-signal px-6 font-semibold text-white transition hover:bg-signal-hover"
             >
-              <PinIcon size={14} className="text-signal" />
-              {city ? `Happening in ${city}` : 'Happening across India'}
-              <span className="text-muted">· change</span>
+              Search
             </button>
-            <h1 className="display animate-rise mt-5 text-[42px] [animation-delay:80ms] sm:text-[58px] lg:text-[68px]">
-              Find and book <span className="accent">live events</span> near you
-            </h1>
-            <p className="animate-rise mt-4 max-w-md text-[17px] text-ink-soft [animation-delay:160ms]">
-              Concerts, conferences, sport and theatre. Choose how many tickets, see the total, and you're in.
-            </p>
+          </form>
 
-            <form
-              onSubmit={search}
-              role="search"
-              className="animate-rise mt-7 flex items-center gap-2 rounded-full bg-ink p-1.5 pl-4 shadow-pop [animation-delay:240ms]"
-            >
-              <SearchIcon size={19} className="shrink-0 text-subtle" />
-              <label htmlFor="hero-search" className="sr-only">
-                Search events
-              </label>
-              <input
-                id="hero-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search events by name"
-                className="min-h-11 w-full bg-transparent text-[16px] text-canvas outline-none placeholder:text-subtle"
-              />
-              <button
-                type="submit"
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-signal px-5 font-semibold text-white transition hover:bg-signal-hover"
-              >
-                Search
-              </button>
-            </form>
-
-            <ul className="animate-rise mt-7 grid max-w-md grid-cols-3 gap-3 text-sm [animation-delay:320ms]">
-              <Fact icon={<TicketIcon size={18} />} title="Live seats" text="Counts update as you book" />
-              <Fact icon={<ShieldIcon size={18} />} title="Secure" text="Signed-in bookings only" />
-              <Fact icon={<BoltIcon size={18} />} title="Instant" text="Confirmed in seconds" />
-            </ul>
-          </div>
+          <ul className="animate-rise mt-7 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4 [animation-delay:240ms]">
+            <Fact icon={<CalendarIcon size={22} />} title="Live" text="Seat counts" />
+            <Fact icon={<TicketIcon size={22} />} title="Instant" text="Confirmation" />
+            <Fact icon={<ShieldIcon size={22} />} title="Secure" text="Booking" />
+            <Fact icon={<HeartIcon size={22} />} title="Save" text="For later" />
+          </ul>
         </div>
-      </section>
-
-      {/* Categories */}
-      <section aria-label="Browse by category" className="mx-auto max-w-7xl px-4 sm:px-6">
-        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
-          {CATEGORY_TILES.map((c, i) => (
-            <li key={c.label} className="snap-start">
-              <Link
-                to={c.value ? `/events?category=${c.value}` : '/events'}
-                className={`flex h-24 w-28 flex-col items-center justify-center gap-2 rounded-lg border text-sm font-medium transition hover:-translate-y-0.5 hover:border-signal sm:w-auto ${
-                  i === 0 ? 'border-signal bg-signal-soft text-ink' : 'border-line bg-paper text-ink-soft'
-                }`}
-              >
-                <span className={i === 0 ? 'text-signal' : 'text-muted'}>{c.icon}</span>
-                {c.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {user ? <PopularEvents city={city} /> : <GuestPreview />}
-
-      {/* Banner */}
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <div className="relative isolate overflow-hidden rounded-lg border border-line">
-          <img
-            src="/images/banner.webp"
-            alt=""
-            loading="lazy"
-            width={1800}
-            height={700}
-            className="absolute inset-0 -z-10 size-full object-cover"
-          />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-canvas via-canvas/80 to-transparent" aria-hidden="true" />
-          <div className="max-w-lg px-6 py-12 sm:px-10 sm:py-16">
-            <p className="text-sm font-semibold text-signal">New Year's Eve</p>
-            <h2 className="display mt-2 text-[32px] sm:text-[42px]">Ring in the new year somewhere loud</h2>
-            <p className="mt-3 text-ink-soft">Concerts and countdown nights go fast. Search the last week of December before seats run out.</p>
-            <Link
-              to={yearEndLink()}
-              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-5 font-semibold text-white shadow-glow transition hover:bg-signal-hover"
-            >
-              See year-end events
-              <ArrowRightIcon size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section aria-labelledby="how" className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <h2 id="how" className="display text-[28px] sm:text-[34px]">
-          Booked in three steps
-        </h2>
-        <ol className="mt-6 grid gap-4 md:grid-cols-3">
-          <Step n={1} title="Find it" text="Search by name, venue, category, date or price. Only upcoming events are listed." />
-          <Step n={2} title="Pick your tickets" text="Choose how many. You see the total before you confirm, and can't book more than are left." />
-          <Step n={3} title="Change your mind?" text="Cancel from My bookings any time before the event starts. The seats go back on sale." />
-        </ol>
-      </section>
-    </>
+      </div>
+    </section>
   );
-}
-
-/** Search link for 24 Dec to 1 Jan of the coming (or current) year end. */
-function yearEndLink(today = new Date()) {
-  const year = today.getFullYear();
-  return `/events?from=${year}-12-24&to=${year + 1}-01-01`;
 }
 
 function Fact({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
   return (
-    <li>
+    <li className="flex items-center gap-2.5">
       <span className="text-signal">{icon}</span>
-      <span className="mt-1 block font-semibold">{title}</span>
-      <span className="block text-xs text-muted">{text}</span>
+      <span className="leading-tight">
+        <span className="block text-sm font-bold">{title}</span>
+        <span className="block text-xs text-muted">{text}</span>
+      </span>
     </li>
   );
 }
 
-function Step({ n, title, text }: { n: number; title: string; text: string }) {
-  return (
-    <li className="rounded-lg border border-line bg-paper p-5">
-      <span className="tabular inline-flex size-9 items-center justify-center rounded-full bg-signal-soft font-bold text-signal">{n}</span>
-      <h3 className="mt-3 text-lg font-bold">{title}</h3>
-      <p className="mt-1 text-[15px] text-muted">{text}</p>
-    </li>
-  );
-}
-
-function SectionHead({ title, accent, to }: { title: string; accent?: string; to: string }) {
+function SectionHead({ id, title, accent, to }: { id: string; title: string; accent?: string; to: string }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
-      <h2 className="display text-[28px] sm:text-[34px]">
+      <h2 id={id} className="text-[22px] font-extrabold tracking-tight sm:text-[26px]">
         {title} {accent && <span className="accent">{accent}</span>}
       </h2>
-      <Link to={to} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[15px] font-semibold text-signal hover:text-signal-hover">
-        View all
+      <Link to={to} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-signal hover:text-signal-hover">
+        View All
         <ArrowRightIcon size={16} />
       </Link>
     </div>
   );
 }
 
-/** Signed in: the next events, in the chosen city first. */
-function PopularEvents({ city }: { city: string | null }) {
+/** Signed in: events in the chosen city, a seasonal banner, then everything else coming up. */
+function SignedInLists({ city, category, userId }: { city: string | null; category: Category | ''; userId: number }) {
   const events = useResource((signal) => api.listEvents(signal).then((r) => r.events), 'landing');
   const now = useNow();
+  const saved = useSaved(userId);
   const [booking, setBooking] = useState<EventItem | null>(null);
 
-  const { list, inCity } = useMemo(() => {
-    const all = [...(events.data ?? [])].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const { featured, inCity, upcoming } = useMemo(() => {
+    const all = [...(events.data ?? [])]
+      .filter((e) => !category || e.category === category)
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     const local = city ? all.filter((e) => e.venue.toLowerCase().includes(city.toLowerCase())) : [];
-    return local.length ? { list: local.slice(0, 8), inCity: true } : { list: all.slice(0, 8), inCity: false };
-  }, [events.data, city]);
+    const featured = (local.length ? local : all).slice(0, 4);
+    const shown = new Set(featured.map((e) => e.id));
+    return { featured, inCity: local.length > 0, upcoming: all.filter((e) => !shown.has(e.id)).slice(0, 8) };
+  }, [events.data, city, category]);
+
+  const viewAll = category ? `/events?category=${category}` : '/events';
+  const cardProps = { now, onBook: setBooking, onToggleSave: saved.toggle };
 
   return (
-    <section aria-labelledby="popular" className="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
-      <div id="popular">
-        <SectionHead title={inCity ? 'Coming up in' : 'Coming up'} accent={inCity ? city! : undefined} to="/events" />
-      </div>
-      {city && !inCity && events.data && events.data.length > 0 && (
-        <p className="-mt-3 mb-5 text-[15px] text-muted">Nothing listed in {city} yet, so here's what's on everywhere.</p>
+    <>
+      <section aria-labelledby="featured" className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
+        <SectionHead id="featured" title={inCity ? 'Happening in' : 'Happening soon'} accent={inCity ? city! : undefined} to={viewAll} />
+        {city && !inCity && featured.length > 0 && (
+          <p className="-mt-3 mb-5 text-sm text-muted">Nothing listed in {city} yet, so here's what's on in other cities.</p>
+        )}
+
+        {events.status === 'error' && !events.data && (
+          <ErrorState title="Events couldn't be loaded" message={events.error.message} onRetry={events.reload} />
+        )}
+        {events.status === 'loading' && !events.data && <CardSkeletons />}
+        {events.data && featured.length === 0 && (
+          <p className="rounded-xl border border-dashed border-line-strong px-5 py-10 text-center text-muted">
+            {category ? 'No upcoming events in this category yet.' : "No upcoming events yet. New ones appear here as soon as they're announced."}
+          </p>
+        )}
+        {featured.length > 0 && (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((e, i) => (
+              <div key={e.id} className="animate-rise" style={{ animationDelay: `${i * 50}ms` }}>
+                <EventCard event={e} priority saved={saved.isSaved(e.id)} {...cardProps} />
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <YearEndBanner city={city} />
+
+      {upcoming.length > 0 && (
+        <section aria-labelledby="upcoming" className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
+          <SectionHead id="upcoming" title="Upcoming Events" to={viewAll} />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {upcoming.map((e) => (
+              <EventCard key={e.id} event={e} variant="compact" saved={saved.isSaved(e.id)} {...cardProps} />
+            ))}
+          </div>
+        </section>
       )}
 
-      {events.status === 'error' && !events.data && (
-        <ErrorState title="Events couldn't be loaded" message={events.error.message} onRetry={events.reload} />
-      )}
-      {events.status === 'loading' && !events.data && <CardSkeletons />}
-      {events.data && list.length === 0 && (
-        <p className="rounded-lg border border-dashed border-line-strong px-5 py-10 text-center text-muted">
-          No upcoming events yet. New ones appear here as soon as they're announced.
-        </p>
-      )}
-      {list.length > 0 && (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {list.map((e, i) => (
-            <div key={e.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 7) * 60}ms` }}>
-              <EventCard event={e} now={now} onBook={setBooking} priority={i < 4} />
-            </div>
-          ))}
-        </div>
-      )}
       <BookDialog event={booking} onClose={() => setBooking(null)} onBooked={() => events.reload()} />
+    </>
+  );
+}
+
+/** Seasonal banner linking to a real search: 24 Dec to 1 Jan around the coming new year. */
+function YearEndBanner({ city }: { city: string | null }) {
+  const today = new Date();
+  // From July on, the coming new year; in the first half of the year, the one that just happened.
+  const year = today.getMonth() >= 6 ? today.getFullYear() : today.getFullYear() - 1;
+  const params = new URLSearchParams({ from: `${year}-12-24`, to: `${year + 1}-01-01` });
+  if (city) params.set('venue', city);
+
+  return (
+    <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
+      <div className="relative isolate overflow-hidden rounded-2xl border border-line bg-gradient-to-r from-[#1d1240] to-[#120c26]">
+        <img
+          src="/images/banner.webp"
+          alt=""
+          loading="lazy"
+          width={1800}
+          height={700}
+          className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-50 sm:w-[62%] sm:opacity-100"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#160e32] from-30% via-[#160e32]/70 via-50% to-transparent" aria-hidden="true" />
+        <div className="max-w-lg px-6 py-9 sm:px-10 sm:py-11">
+          <p className="flex items-center gap-3">
+            <SparklesIcon size={30} className="text-signal" />
+            <span className="display text-[28px] sm:text-[34px]">
+              New Year
+              <br />
+              Celebration {year + 1}
+            </span>
+          </p>
+          <p className="mt-3 text-[15px] text-ink-soft">
+            Countdown parties, concerts and shows{city ? ` across ${city}` : ''}, from 24 December to 1 January.
+          </p>
+          <Link
+            to={`/events?${params}`}
+            className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-md bg-signal px-4 text-sm font-semibold text-white transition hover:bg-signal-hover"
+          >
+            Explore Events
+            <ArrowRightIcon size={15} />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
 
-/** Signed out: what's on offer, and a way in. */
+/** Signed out: what's on offer by category, and a way in. */
 function GuestPreview() {
   const tiles: { category: Category; title: string; text: string }[] = [
-    { category: 'CONCERT', title: 'Concerts', text: 'Gigs, festivals and countdown nights' },
-    { category: 'CONFERENCE', title: 'Conferences', text: 'Tech talks, summits and workshops' },
-    { category: 'SPORTS', title: 'Sports', text: 'Cricket, football and more, live' },
-    { category: 'THEATRE', title: 'Theatre', text: 'Plays, dance and stand-up' },
+    { category: 'CONCERT', title: 'Music', text: 'Gigs, DJ nights and live bands' },
+    { category: 'COMEDY', title: 'Comedy', text: 'Stand-up and open mics' },
+    { category: 'FESTIVAL', title: 'Festivals', text: 'Holi, food and culture fests' },
+    { category: 'WORKSHOP', title: 'Workshops', text: 'Learn something hands-on' },
   ];
   return (
-    <section aria-labelledby="whats-on" className="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
-      <h2 id="whats-on" className="display mb-5 text-[28px] sm:text-[34px]">
-        What's <span className="accent">on</span>
+    <section aria-labelledby="whats-on" className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
+      <h2 id="whats-on" className="mb-5 text-[22px] font-extrabold tracking-tight sm:text-[26px]">
+        What's <span className="accent">On</span>
       </h2>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t, i) => (
           <Link
             key={t.category}
             to={`/events?category=${t.category}`}
-            className="group animate-rise relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-lg border border-line p-5 transition hover:-translate-y-1 hover:border-signal/60 hover:shadow-glow sm:aspect-[3/4]"
-            style={{ animationDelay: `${i * 70}ms` }}
+            className="group animate-rise relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-xl border border-line p-5 transition hover:-translate-y-1 hover:border-line-strong sm:aspect-[3/4]"
+            style={{ animationDelay: `${i * 60}ms` }}
           >
             <img
               src={categoryImage(t.category)}
@@ -295,33 +339,68 @@ function GuestPreview() {
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-canvas via-canvas/40 to-transparent" aria-hidden="true" />
             <h3 className="text-xl font-bold">{t.title}</h3>
             <p className="mt-1 text-sm text-ink-soft">{t.text}</p>
-            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-signal">
-              Browse
-              <ArrowRightIcon size={15} />
-            </span>
           </Link>
         ))}
       </div>
+      <YearEndBanner city={null} />
+    </section>
+  );
+}
 
-      <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-lg border border-line bg-paper p-6 sm:flex-row sm:items-center">
-        <div className="flex items-start gap-3">
-          <CalendarIcon size={22} className="mt-0.5 shrink-0 text-signal" />
-          <div>
-            <p className="font-semibold">Log in to see dates, seats and prices</p>
-            <p className="text-[15px] text-muted">An account takes a minute. You'll need one to book or cancel.</p>
-          </div>
-        </div>
-        <div className="flex w-full gap-2 sm:w-auto">
-          <Link to="/login" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-line-strong px-5 font-semibold hover:bg-raised sm:flex-none">
-            Log in
-          </Link>
-          <Link
-            to="/register"
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-signal px-5 font-semibold text-white shadow-glow transition hover:bg-signal-hover sm:flex-none"
+function Features() {
+  const items = [
+    { icon: <BoltIcon size={26} />, title: 'Easy Booking', text: 'Pick tickets, see the total, done' },
+    { icon: <ShieldIcon size={26} />, title: 'Verified Events', text: 'Every listing is added by our team' },
+    { icon: <TagIcon size={26} />, title: 'Clear Prices', text: 'Price per ticket, shown up front' },
+    { icon: <CalendarIcon size={26} />, title: 'Easy Cancellation', text: 'Cancel any time before it starts' },
+  ];
+  return (
+    <section aria-label="Why book with Eventora" className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
+      <ul className="grid grid-cols-1 rounded-xl border border-line bg-paper sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((it, i) => (
+          <li
+            key={it.title}
+            className={`flex items-center gap-4 px-6 py-5 ${i > 0 ? 'border-t border-line sm:border-t-0' : ''} ${
+              i % 2 === 1 ? 'sm:border-l' : ''
+            } ${i >= 2 ? 'sm:border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
           >
-            Sign up free
-          </Link>
+            <span className="text-signal">{it.icon}</span>
+            <span>
+              <span className="block font-bold">{it.title}</span>
+              <span className="block text-sm text-muted">{it.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Closing call to action: save events (signed in) or create an account (signed out). */
+function SaveCallout({ signedIn }: { signedIn: boolean }) {
+  return (
+    <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
+      <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-line bg-gradient-to-r from-signal-soft/50 to-paper px-6 py-6 sm:flex-row sm:items-center sm:px-8">
+        <div>
+          <h2 className="text-[22px] font-extrabold tracking-tight">Stay in the Loop</h2>
+          <p className="mt-1 text-[15px] text-ink-soft">
+            {signedIn
+              ? 'Tap the heart on any event to save it. Your saved list is one click away in the header.'
+              : 'Create a free account to book tickets, save events and manage your bookings.'}
+          </p>
         </div>
+        <Link
+          to={signedIn ? '/events?saved=1' : '/register'}
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-signal px-5 font-semibold text-white transition hover:bg-signal-hover"
+        >
+          {signedIn ? (
+            <>
+              <HeartIcon size={17} /> View saved events
+            </>
+          ) : (
+            'Sign up free'
+          )}
+        </Link>
       </div>
     </section>
   );
@@ -331,7 +410,7 @@ function CardSkeletons() {
   return (
     <div role="status" aria-label="Loading events" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-lg border border-line bg-paper">
+        <div key={i} className="overflow-hidden rounded-xl border border-line bg-paper">
           <div className="aspect-[16/10] animate-pulse bg-raised" />
           <div className="space-y-2 p-4">
             <div className="h-4 w-3/4 animate-pulse rounded bg-raised" />

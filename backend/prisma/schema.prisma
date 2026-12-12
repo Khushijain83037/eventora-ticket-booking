@@ -17,9 +17,13 @@ enum Role {
 
 enum Category {
   CONCERT
-  CONFERENCE
-  SPORTS
+  COMEDY
+  FESTIVAL
+  WORKSHOP
   THEATRE
+  SPORTS
+  ART
+  CONFERENCE
 }
 
 enum BookingStatus {
@@ -46,6 +50,7 @@ model Event {
   startsAt       DateTime
   priceCents     Int
   seatsAvailable Int
+  imageUrl       String? // https URL or /images/ path; null means use a category photo
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   bookings       Booking[]

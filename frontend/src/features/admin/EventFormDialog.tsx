@@ -6,6 +6,7 @@ import { Dialog } from '../../components/ui/Dialog';
 import { SelectField, TextField } from '../../components/ui/Field';
 import { Notice } from '../../components/ui/States';
 import { centsToRupees, fromDateTimeLocal, rupeesToCents, toDateTimeLocal } from '../../lib/format';
+import { isAllowedImageUrl } from '../../lib/eventImages';
 import { CATEGORIES } from '../../lib/labels';
 
 interface Props {
@@ -32,7 +33,16 @@ export function EventFormDialog({ editing, onClose, onSaved }: Props) {
   );
 }
 
-type Fields = { code: string; name: string; venue: string; category: Category | ''; startsAt: string; price: string; seats: string };
+type Fields = {
+  code: string;
+  name: string;
+  venue: string;
+  category: Category | '';
+  startsAt: string;
+  price: string;
+  seats: string;
+  imageUrl: string;
+};
 type Errors = Partial<Record<keyof Fields, string>>;
 
 const fromEvent = (e: EventItem | null): Fields =>
@@ -45,8 +55,9 @@ const fromEvent = (e: EventItem | null): Fields =>
         startsAt: toDateTimeLocal(e.startsAt),
         price: centsToRupees(e.priceCents),
         seats: String(e.seatsAvailable),
+        imageUrl: e.imageUrl ?? '',
       }
-    : { code: '', name: '', venue: '', category: '', startsAt: '', price: '', seats: '' };
+    : { code: '', name: '', venue: '', category: '', startsAt: '', price: '', seats: '', imageUrl: '' };
 
 function validate(f: Fields): { errors: Errors; input?: EventInput } {
   const errors: Errors = {};
@@ -61,6 +72,8 @@ function validate(f: Fields): { errors: Errors; input?: EventInput } {
   const priceCents = rupeesToCents(f.price);
   if (priceCents === null) errors.price = 'Enter a price like 1500 or 999.50';
   if (!/^\d+$/.test(f.seats.trim())) errors.seats = 'Enter a whole number of seats';
+  const imageUrl = f.imageUrl.trim();
+  if (imageUrl && !isAllowedImageUrl(imageUrl)) errors.imageUrl = 'Use an https:// link to an image, or leave it empty';
 
   if (Object.keys(errors).length) return { errors };
   return {
@@ -73,6 +86,7 @@ function validate(f: Fields): { errors: Errors; input?: EventInput } {
       startsAt: startsAt!,
       priceCents: priceCents!,
       seatsAvailable: Number(f.seats.trim()),
+      imageUrl: imageUrl || null,
     },
   };
 }
@@ -167,6 +181,17 @@ function EventForm({
           onChange={set('seats')}
           error={errors.seats}
           hint={event ? 'Use Add seats to release more later' : undefined}
+        />
+        <TextField
+          label="Poster image link (optional)"
+          type="url"
+          inputMode="url"
+          value={fields.imageUrl}
+          onChange={set('imageUrl')}
+          error={errors.imageUrl}
+          placeholder="https://…"
+          hint="Leave empty to use a photo for the category"
+          wrapperClassName="sm:col-span-2"
         />
       </div>
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

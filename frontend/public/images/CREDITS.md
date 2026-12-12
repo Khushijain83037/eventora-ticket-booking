@@ -6,7 +6,7 @@ They were resized and converted to WebP for fast loading.
 
 | File | Unsplash photo |
 |---|---|
-| hero.webp | https://unsplash.com/photos/stage-light-front-of-audience-NYrVisodQ2M |
+| hero.webp | https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd (crowd at a DJ set) |
 | banner.webp | https://images.unsplash.com/photo-1601747297625-cf77828558db (fireworks over city) |
 | auth.webp | https://unsplash.com/photos/group-of-people-in-front-of-stage-ZhQCZjr9fHo |
 | concert-1.webp | https://unsplash.com/photos/crowd-facing-lighted-stage-eXVd7gDPO9A |
@@ -18,3 +18,14 @@ They were resized and converted to WebP for fast loading.
 | conference-2.webp | https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04 (speaker on stage) |
 | sports-1.webp | https://images.unsplash.com/photo-1540747913346-19e32dc3e97e (stadium crowd) |
 | sports-2.webp | https://images.unsplash.com/photo-1512719994953-eabf50895df7 (cricket at Adelaide Oval) |
+| comedy-1.webp | https://images.unsplash.com/photo-1527224857830-43a7acc85260 (Laugh neon sign) |
+| comedy-2.webp | https://images.unsplash.com/photo-1647589047037-ba94e650388f (performer with microphone) |
+| festival-1.webp | https://images.unsplash.com/photo-1603228254119-e6a4d095dc59 (Holi crowd) |
+| festival-2.webp | https://images.unsplash.com/photo-1553173937-53ab846b1365 (colour powder) |
+| workshop-1.webp | https://images.unsplash.com/photo-1565598571120-4081876df4f7 (laptop workshop) |
+| workshop-2.webp | https://images.unsplash.com/photo-1753164727411-81f9e1e776f8 (pottery class) |
+| art-1.webp | https://images.unsplash.com/photo-1518998053901-5348d3961a04 (paintings on a wall) |
+| art-2.webp | https://images.unsplash.com/photo-1563000215-e31a8ddcb2d0 (gallery visitor) |
+| concert-4.webp | https://images.unsplash.com/photo-1470225620780-dba8ba36b745 (DJ silhouette) |
+| concert-5.webp | https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd (crowd at a DJ set) |
+| theatre-3.webp | https://images.unsplash.com/photo-1764014792668-bc484714744f (Indian classical dancer) |

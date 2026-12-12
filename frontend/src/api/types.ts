@@ -4,7 +4,7 @@
  */
 
 export type Role = 'USER' | 'ADMIN';
-export type Category = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE';
+export type Category = 'CONCERT' | 'COMEDY' | 'FESTIVAL' | 'WORKSHOP' | 'THEATRE' | 'SPORTS' | 'ART' | 'CONFERENCE';
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
 
 export interface User {
@@ -28,6 +28,8 @@ export interface EventItem {
   startsAt: string;
   priceCents: number;
   seatsAvailable: number;
+  /** Poster image: an https URL or a path under /images/. Null uses a category photo. */
+  imageUrl: string | null;
 }
 
 export type EventInput = Omit<EventItem, 'id'>;

@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 import type { CreateUserData, UserRecord, UserRepository } from '../auth/auth.types.js';
 import type { BookingRepository, BookingView, ReserveRequest } from '../bookings/booking.types.js';
-import type { EventData, EventFilters, EventRecord, EventRepository } from '../events/event.types.js';
+import type { EventData, EventFilters, EventRecord, EventRepository, EventUpdate } from '../events/event.types.js';
 import { ConflictError } from '../shared/errors.js';
 
 const isError = (err: unknown, code: string) => err instanceof Prisma.PrismaClientKnownRequestError && err.code === code;
@@ -81,7 +81,7 @@ export class PrismaEventRepository implements EventRepository {
     }
   }
 
-  async update(id: number, data: EventData): Promise<EventRecord | null> {
+  async update(id: number, data: EventUpdate): Promise<EventRecord | null> {
     try {
       return await this.db.event.update({ where: { id }, data, select: eventSelect });
     } catch (err) {

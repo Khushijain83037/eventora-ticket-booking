@@ -1,10 +1,11 @@
 import { ConflictError, NotFoundError, ValidationError } from '../shared/errors.js';
 import { parseId } from '../shared/ids.js';
 import { parseInput } from '../shared/validation.js';
-import { addSeatsSchema, eventSchema, searchSchema } from './event.schemas.js';
-import type { Clock, EventData, EventRecord, EventRepository } from './event.types.js';
+import { addSeatsSchema, eventSchema, eventUpdateSchema, searchSchema } from './event.schemas.js';
+import type { Clock, EventRecord, EventRepository } from './event.types.js';
 
 const NOT_FOUND = 'Event not found';
+const INVALID = 'Event details are invalid';
 
 /** Lists, searches and manages events. Knows nothing about HTTP or the database. */
 export class EventService {
@@ -22,12 +23,12 @@ export class EventService {
   }
 
   async create(input: unknown): Promise<EventRecord> {
-    return this.events.create(this.parseEvent(input));
+    return this.events.create(this.future(parseInput(eventSchema, input, INVALID)));
   }
 
   async update(idParam: unknown, input: unknown): Promise<EventRecord> {
     const id = parseId(idParam, NOT_FOUND);
-    const data = this.parseEvent(input);
+    const data = this.future(parseInput(eventUpdateSchema, input, INVALID));
     return found(await this.events.update(id, data));
   }
 
@@ -46,10 +47,10 @@ export class EventService {
     if (!(await this.events.delete(id))) throw new NotFoundError(NOT_FOUND);
   }
 
-  private parseEvent(input: unknown): EventData {
-    const data = parseInput(eventSchema, input, 'Event details are invalid');
+  /** The start time is checked here because the service owns the clock. */
+  private future<T extends { startsAt: Date }>(data: T): T {
     if (data.startsAt <= this.now()) {
-      throw new ValidationError('Event details are invalid', [{ field: 'startsAt', message: 'Choose a time in the future' }]);
+      throw new ValidationError(INVALID, [{ field: 'startsAt', message: 'Choose a time in the future' }]);
     }
     return data;
   }

@@ -14,6 +14,9 @@ export interface EventData {
   imageUrl: string | null;
 }
 
+/** What an edit can change. Seats move only through bookings, cancellations and add-seats. */
+export type EventUpdate = Omit<EventData, 'seatsAvailable'>;
+
 export interface EventRecord extends EventData {
   id: number;
 }
@@ -37,7 +40,7 @@ export interface EventRepository {
   /** Throws ConflictError when the code is already used. */
   create(data: EventData): Promise<EventRecord>;
   /** Throws ConflictError when the code is already used. Null when the event is gone. */
-  update(id: number, data: EventData): Promise<EventRecord | null>;
+  update(id: number, data: EventUpdate): Promise<EventRecord | null>;
   /** Null when the event is gone. */
   addSeats(id: number, seats: number): Promise<EventRecord | null>;
   hasBookings(id: number): Promise<boolean>;

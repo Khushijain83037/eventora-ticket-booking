@@ -54,6 +54,12 @@ export const eventSchema = z.object({
     .default(null),
 });
 
+/**
+ * An edit has no seat count: saving a form opened minutes ago must not undo
+ * the bookings made since. Admins add seats with add-seats instead.
+ */
+export const eventUpdateSchema = eventSchema.omit({ seatsAvailable: true });
+
 export const addSeatsSchema = z.object({
   seats: z
     .number({ error: 'Seats must be a number' })

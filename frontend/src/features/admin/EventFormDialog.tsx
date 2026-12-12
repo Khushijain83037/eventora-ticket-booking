@@ -180,7 +180,10 @@ function EventForm({
           value={fields.seats}
           onChange={set('seats')}
           error={errors.seats}
-          hint={event ? 'Use Add seats to release more later' : undefined}
+          // Saving an edit never changes seats, so tickets sold while the form is open stay sold.
+          readOnly={event !== null}
+          className={event ? 'bg-raised text-muted' : ''}
+          hint={event ? 'Seats change only through bookings and Add seats' : undefined}
         />
         <TextField
           label="Poster image link (optional)"

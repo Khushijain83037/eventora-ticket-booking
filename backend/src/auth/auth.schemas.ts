@@ -17,11 +17,11 @@ export const registerSchema = z.object({
     .min(1, { error: 'Name is required' })
     .max(100, { error: 'Name must be at most 100 characters' }),
   email,
-  // bcrypt only uses the first 72 bytes, so longer passwords are refused rather than silently truncated.
+  // bcrypt only uses the first 72 bytes (not characters), so longer passwords are refused rather than silently truncated.
   password: z
     .string({ error: 'Password is required' })
     .min(8, { error: 'Password must be at least 8 characters' })
-    .max(72, { error: 'Password must be at most 72 characters' }),
+    .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, { error: 'Password is too long' }),
 });
 
 export const loginSchema = z.object({

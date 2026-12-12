@@ -7,18 +7,7 @@ import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
 import { Notice } from '../../components/ui/States';
-
-type Errors = Partial<Record<'name' | 'email' | 'password', string>>;
-
-/** Mirrors the API's rules so most mistakes are caught before a request is sent. */
-function validate(name: string, email: string, password: string): Errors {
-  const errors: Errors = {};
-  if (!name.trim()) errors.name = 'Enter your name';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errors.email = 'Enter a valid email address';
-  if (password.length < 8) errors.password = 'Use at least 8 characters';
-  else if (password.length > 72) errors.password = 'Use at most 72 characters';
-  return errors;
-}
+import { validateRegistration, type RegistrationErrors } from '../../lib/registration';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -28,14 +17,15 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<Errors>({});
+  const [confirm, setConfirm] = useState('');
+  const [errors, setErrors] = useState<RegistrationErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (submitting) return;
-    const found = validate(name, email, password);
+    const found = validateRegistration({ name, email, password, confirm });
     setErrors(found);
     setFormError(null);
     if (Object.keys(found).length) return;
@@ -86,7 +76,15 @@ export function RegisterPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
-          hint="8 to 72 characters. A short phrase is easier to remember."
+          hint="At least 8 characters. A short phrase is easier to remember."
+        />
+        <TextField
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          error={errors.confirm}
         />
         <Button type="submit" variant="primary" loading={submitting} className="w-full">
           Create account

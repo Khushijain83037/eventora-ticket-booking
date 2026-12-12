@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import { returnPath } from '../../auth/guards';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
@@ -22,6 +23,7 @@ function validate(name: string, email: string, password: string): Errors {
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -41,7 +43,7 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       await register(name, email, password);
-      navigate('/events', { replace: true });
+      navigate(returnPath(location.state), { replace: true });
     } catch (err) {
       setSubmitting(false);
       if (err instanceof ApiError && err.status === 409) {
@@ -60,7 +62,7 @@ export function RegisterPage() {
       subtitle={
         <>
           Already registered?{' '}
-          <Link to="/login" className="font-medium text-ink underline underline-offset-4 hover:text-signal">
+          <Link to="/login" state={location.state} className="font-medium text-ink underline underline-offset-4 hover:text-signal">
             Log in
           </Link>
         </>

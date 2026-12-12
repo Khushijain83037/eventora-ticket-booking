@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import { returnPath } from '../../auth/guards';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/Field';
@@ -11,7 +12,7 @@ export function LoginPage() {
   const { login, sessionExpired } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? '/events';
+  const from = returnPath(location.state);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,7 +43,7 @@ export function LoginPage() {
       subtitle={
         <>
           New here?{' '}
-          <Link to="/register" className="font-medium text-ink underline underline-offset-4 hover:text-signal">
+          <Link to="/register" state={location.state} className="font-medium text-ink underline underline-offset-4 hover:text-signal">
             Create an account
           </Link>
         </>

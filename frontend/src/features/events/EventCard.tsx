@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { EventItem } from '../../api/types';
 import { HeartIcon } from '../../components/icons';
 import { getBookability, seatsLabel } from '../../lib/booking';
@@ -41,6 +42,7 @@ interface InnerProps {
   onToggleSave?: (eventId: number) => void;
 }
 
+const detailsPath = (e: EventItem) => `/events/${e.id}`;
 const when = (e: EventItem) => `${formatDay(e.startsAt)} · ${formatTime(e.startsAt)}`;
 
 function Availability({ seats, className = '' }: { seats: number; className?: string }) {
@@ -70,6 +72,7 @@ function Poster({ event, canBook, blocked, onBook, priority, saved, onToggleSave
   return (
     <article className="group flex h-full flex-col">
       <div className={`relative overflow-hidden rounded-lg bg-raised ${large ? 'aspect-[16/10]' : 'aspect-[4/3]'}`}>
+        <Link to={detailsPath(event)} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />
         <img
           src={imageFor(event)}
           alt=""
@@ -77,7 +80,7 @@ function Poster({ event, canBook, blocked, onBook, priority, saved, onToggleSave
           height={500}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          className={`size-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03] ${canBook ? '' : 'opacity-60 grayscale'}`}
+          className={`pointer-events-none size-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03] ${canBook ? '' : 'opacity-60 grayscale'}`}
         />
         <SaveButton event={event} saved={saved} onToggleSave={onToggleSave} className="absolute right-3 top-3" />
       </div>
@@ -85,7 +88,9 @@ function Poster({ event, canBook, blocked, onBook, priority, saved, onToggleSave
       <div className="flex flex-1 flex-col pt-3">
         <p className="kicker text-signal">{when(event)}</p>
         <h3 className={`mt-1 line-clamp-2 font-semibold leading-snug text-ink ${large ? 'display text-[22px] sm:text-2xl' : 'text-base'}`}>
-          {event.name}
+          <Link to={detailsPath(event)} className="hover:underline hover:decoration-1 hover:underline-offset-4">
+            {event.name}
+          </Link>
         </h3>
         <p className="mt-1 line-clamp-1 text-sm text-muted">{event.venue}</p>
 
@@ -125,7 +130,7 @@ function Poster({ event, canBook, blocked, onBook, priority, saved, onToggleSave
   );
 }
 
-/** List row: thumbnail, details, price. The row itself is the Book control. */
+/** List row: thumbnail, details and price. The row opens the event page; Book opens booking. */
 function CompactRow({ event, canBook, blocked, onBook, saved, onToggleSave }: InnerProps) {
   return (
     <article className="group relative flex items-center gap-4 rounded-lg p-2 transition-colors duration-150 hover:bg-raised">
@@ -142,20 +147,33 @@ function CompactRow({ event, canBook, blocked, onBook, saved, onToggleSave }: In
       </div>
       <div className="min-w-0 flex-1">
         <p className="kicker text-signal">{when(event)}</p>
-        <h3 className="mt-0.5 truncate text-[15px] font-semibold text-ink">{event.name}</h3>
+        <h3 className="mt-0.5 truncate text-[15px] font-semibold text-ink">
+          {/* The stretched link makes the whole row open the event page. */}
+          <Link to={detailsPath(event)} className="after:absolute after:inset-0 after:rounded-lg">
+            {event.name}
+          </Link>
+        </h3>
         <p className="truncate text-[13px] text-muted">{event.venue}</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px]">
           <span className="tabular font-semibold text-ink">{formatPrice(event.priceCents)}</span>
           {blocked ? <span className="font-medium text-muted">{blocked}</span> : <Availability seats={event.seatsAvailable} />}
         </p>
       </div>
-      <SaveButton event={event} saved={saved} onToggleSave={onToggleSave} className="relative shrink-0" />
-
-      {canBook ? (
-        <button type="button" onClick={() => onBook(event)} aria-label={`Book tickets for ${event.name}`} className="absolute inset-0 rounded-lg" />
-      ) : (
-        <button type="button" disabled aria-label={blocked} className="sr-only" />
-      )}
+      <div className="relative z-10 flex shrink-0 items-center gap-2">
+        <SaveButton event={event} saved={saved} onToggleSave={onToggleSave} />
+        {canBook ? (
+          <button
+            type="button"
+            onClick={() => onBook(event)}
+            aria-label={`Book tickets for ${event.name}`}
+            className="hidden min-h-9 items-center rounded-md bg-signal px-3 text-[13px] font-semibold text-white shadow-button transition duration-150 hover:bg-signal-hover active:translate-y-px sm:inline-flex"
+          >
+            Book
+          </button>
+        ) : (
+          <button type="button" disabled aria-label={blocked} className="sr-only" />
+        )}
+      </div>
     </article>
   );
 }

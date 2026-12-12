@@ -37,4 +37,32 @@ describe('EventCard', () => {
 
     expect(screen.getByRole('button', { name: /started/i })).toBeDisabled();
   });
+
+  it('has no save button when saving is not offered (signed out)', () => {
+    render(<EventCard event={makeEvent()} now={now} onBook={() => {}} />);
+
+    expect(screen.queryByRole('button', { name: 'Save Indie Night' })).not.toBeInTheDocument();
+  });
+
+  it('saves and unsaves the event with the heart button', async () => {
+    const onToggleSave = vi.fn();
+    const { rerender } = render(<EventCard event={makeEvent()} now={now} onBook={() => {}} saved={false} onToggleSave={onToggleSave} />);
+
+    const heart = screen.getByRole('button', { name: 'Save Indie Night' });
+    expect(heart).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(heart);
+    expect(onToggleSave).toHaveBeenCalledWith(1);
+
+    rerender(<EventCard event={makeEvent()} now={now} onBook={() => {}} saved onToggleSave={onToggleSave} />);
+    expect(screen.getByRole('button', { name: 'Save Indie Night' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('compact cards still show the price and open booking', async () => {
+    const onBook = vi.fn();
+    render(<EventCard event={makeEvent()} now={now} onBook={onBook} variant="compact" />);
+
+    expect(screen.getByText('₹1,500')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Book tickets for Indie Night' }));
+    expect(onBook).toHaveBeenCalled();
+  });
 });

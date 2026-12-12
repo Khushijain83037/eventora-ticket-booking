@@ -34,7 +34,7 @@ export function MyBookingsPage() {
   const shown = view === 'upcoming' ? upcoming : past;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto w-full max-w-3xl animate-rise px-4 py-8 sm:px-6 sm:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="display text-[34px] sm:text-[40px]">My bookings</h1>

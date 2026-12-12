@@ -71,7 +71,7 @@ function BookForm({ event, onClose, onBooked }: { event: EventItem; onClose: () 
     return (
       <div>
         <div className="flex items-start gap-3 rounded-md border border-ok/30 bg-ok-soft p-4">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ok text-white">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ok text-canvas">
             <CheckIcon size={16} />
           </span>
           <div>
@@ -87,7 +87,7 @@ function BookForm({ event, onClose, onBooked }: { event: EventItem; onClose: () 
           <Button onClick={onClose}>Done</Button>
           <Link
             to="/bookings"
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-4 text-[15px] font-medium text-white hover:bg-ink-soft"
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-signal px-4 text-[15px] font-semibold text-white hover:bg-signal-hover"
           >
             View my bookings
           </Link>
@@ -113,7 +113,7 @@ function BookForm({ event, onClose, onBooked }: { event: EventItem; onClose: () 
           onClick={() => step(-1)}
           disabled={submitting || (count ?? 1) <= 1}
           aria-label="Remove a ticket"
-          className="inline-flex size-11 items-center justify-center rounded-md border border-line-strong bg-paper hover:border-ink disabled:opacity-40 disabled:hover:border-line-strong"
+          className="inline-flex size-11 items-center justify-center rounded-md border border-line-strong bg-raised hover:border-signal disabled:opacity-40 disabled:hover:border-line-strong"
         >
           <MinusIcon />
         </button>
@@ -141,7 +141,7 @@ function BookForm({ event, onClose, onBooked }: { event: EventItem; onClose: () 
           onClick={() => step(1)}
           disabled={submitting || (count ?? 0) >= event.seatsAvailable}
           aria-label="Add a ticket"
-          className="inline-flex size-11 items-center justify-center rounded-md border border-line-strong bg-paper hover:border-ink disabled:opacity-40 disabled:hover:border-line-strong"
+          className="inline-flex size-11 items-center justify-center rounded-md border border-line-strong bg-raised hover:border-signal disabled:opacity-40 disabled:hover:border-line-strong"
         >
           <PlusIcon />
         </button>

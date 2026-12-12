@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { api, configureSession } from '../api/client';
 import type { AuthResponse, User } from '../api/types';
 
-const STORAGE_KEY = 'turnstile.session';
+const STORAGE_KEY = 'eventora.session';
 
 interface StoredSession {
   user: User;

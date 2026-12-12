@@ -22,7 +22,7 @@ export function AdminPage() {
   const list = [...(events.data ?? [])].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 
   return (
-    <div>
+    <div className="mx-auto w-full max-w-7xl animate-rise px-4 py-8 sm:px-6 sm:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="display text-[34px] sm:text-[40px]">Manage events</h1>
@@ -50,10 +50,10 @@ export function AdminPage() {
       )}
 
       {list.length > 0 && (
-        <div className="overflow-x-auto border border-line bg-paper">
+        <div className="overflow-x-auto rounded-lg border border-line bg-paper">
           <table className="w-full min-w-[760px] text-left text-[15px]">
             <caption className="sr-only">Upcoming events</caption>
-            <thead className="border-b-2 border-ink text-sm text-muted">
+            <thead className="border-b border-line-strong text-sm text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Event</th>
                 <th scope="col" className="px-4 py-3 font-medium">When</th>
@@ -66,7 +66,7 @@ export function AdminPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {list.map((e) => (
-                <tr key={e.id} className="hover:bg-canvas/60">
+                <tr key={e.id} className="hover:bg-raised/60">
                   <td className="px-4 py-3">
                     <p className="font-semibold">{e.name}</p>
                     <p className="text-sm text-muted">
@@ -136,7 +136,7 @@ function IconAction({ label, onClick, danger, children }: { label: string; onCli
       onClick={onClick}
       aria-label={label}
       title={label.split(' ')[0]}
-      className={`inline-flex size-9 items-center justify-center rounded-md text-muted hover:bg-ink/5 ${danger ? 'hover:text-danger' : 'hover:text-ink'}`}
+      className={`inline-flex size-9 items-center justify-center rounded-md text-muted hover:bg-raised ${danger ? 'hover:text-danger' : 'hover:text-ink'}`}
     >
       {children}
     </button>

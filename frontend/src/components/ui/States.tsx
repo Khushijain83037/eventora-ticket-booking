@@ -5,7 +5,7 @@ import { Button } from './Button';
 /** Placeholder rows shaped like the content they stand in for, announced once to screen readers. */
 export function LoadingRows({ rows = 4, label }: { rows?: number; label: string }) {
   return (
-    <div role="status" aria-live="polite" className="divide-y divide-line border-y border-line bg-paper">
+    <div role="status" aria-live="polite" className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-paper">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 px-4 py-5" aria-hidden="true">
@@ -30,8 +30,8 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon, title, children, action }: EmptyStateProps) {
   return (
-    <div className="border border-dashed border-line-strong bg-paper px-6 py-12 text-center">
-      <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-md bg-canvas text-muted">{icon}</div>
+    <div className="rounded-lg border border-dashed border-line-strong bg-paper px-6 py-12 text-center">
+      <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-md bg-raised text-muted">{icon}</div>
       <h3 className="text-lg font-semibold">{title}</h3>
       {children && <p className="mx-auto mt-1 max-w-md text-[15px] text-muted">{children}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}

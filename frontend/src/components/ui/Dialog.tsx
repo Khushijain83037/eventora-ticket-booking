@@ -42,7 +42,7 @@ export function Dialog({ open, onClose, title, description, children, size = 'sm
         // A click on the backdrop lands on the dialog element itself.
         if (e.target === ref.current && !busy) onClose();
       }}
-      className={`m-auto w-[calc(100%-2rem)] rounded-md bg-paper p-0 text-ink shadow-pop ${
+      className={`m-auto w-[calc(100%-2rem)] rounded-lg border border-line-strong bg-paper p-0 text-ink shadow-pop ${
         size === 'md' ? 'max-w-xl' : 'max-w-md'
       }`}
     >
@@ -64,7 +64,7 @@ export function Dialog({ open, onClose, title, description, children, size = 'sm
               onClick={onClose}
               disabled={busy}
               aria-label="Close"
-              className="-mr-2 -mt-1 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted hover:bg-ink/5 hover:text-ink disabled:opacity-40"
+              className="-mr-2 -mt-1 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted hover:bg-raised hover:text-ink disabled:opacity-40"
             >
               <CloseIcon />
             </button>

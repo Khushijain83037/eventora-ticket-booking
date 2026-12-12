@@ -1,9 +1,9 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 
 const control =
-  'block w-full min-h-11 rounded-md border bg-paper px-3 text-base text-ink placeholder:text-subtle ' +
+  'block w-full min-h-11 rounded-md border bg-canvas px-3 text-base text-ink placeholder:text-subtle ' +
   'hover:border-muted focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-0 ' +
-  'disabled:bg-canvas disabled:text-muted';
+  'disabled:bg-raised disabled:text-muted';
 
 interface FieldShellProps {
   label: string;

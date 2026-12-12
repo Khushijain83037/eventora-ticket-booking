@@ -3,12 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Turnstile: find upcoming concerts, conferences, sports and theatre, and book tickets in seconds." />
-    <meta name="theme-color" content="#111317" />
+    <meta name="description" content="Eventora: find concerts, conferences, sport and theatre near you and book tickets in seconds." />
+    <meta name="theme-color" content="#0b0810" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Turnstile · Event tickets</title>
+    <link rel="preload" as="image" href="/images/hero.webp" fetchpriority="high" />
+    <title>Eventora · Find and book events</title>
+    <style>
+      /* Loader shown before any JavaScript runs, so the first paint is instant. */
+      html,body{margin:0;background:#0b0810}
+      #boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#0b0810;color:#f6f3f9;font:600 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;transition:opacity .35s ease,visibility .35s}
+      #boot.done{opacity:0;visibility:hidden}
+      #boot .w{display:grid;justify-items:center;gap:22px}
+      #boot .ring{position:relative;width:92px;height:92px;display:grid;place-items:center}
+      #boot .ring::before,#boot .ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #ff2e6e;animation:pulse 1.1s ease-out infinite}
+      #boot .ring::after{animation-delay:.55s}
+      #boot .eq{display:flex;align-items:flex-end;gap:5px;height:40px}
+      #boot .eq i{width:6px;height:100%;border-radius:3px;background:linear-gradient(#ff2e6e,#8b5cf6);transform-origin:bottom;animation:beat .9s ease-in-out infinite}
+      #boot .eq i:nth-child(2){animation-delay:-.6s}#boot .eq i:nth-child(3){animation-delay:-.2s}#boot .eq i:nth-child(4){animation-delay:-.75s}#boot .eq i:nth-child(5){animation-delay:-.4s}
+      #boot b{font-size:26px;letter-spacing:-.02em}#boot b span{color:#ff2e6e}
+      #boot small{color:#a59db1;font-weight:500}
+      @keyframes beat{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+      @keyframes pulse{from{transform:scale(.6);opacity:.9}to{transform:scale(1.35);opacity:0}}
+      @media (prefers-reduced-motion:reduce){#boot .eq i,#boot .ring::before,#boot .ring::after{animation:none}}
+    </style>
   </head>
   <body>
+    <div id="boot" role="status" aria-label="Loading Eventora">
+      <div class="w">
+        <div class="ring"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <b>Event<span>ora</span></b>
+        <small>Tuning up the stage…</small>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '../../api/client';
+import { useCity } from '../../city/CityContext';
 import type { Category, EventItem, EventSearch } from '../../api/types';
-import { CalendarIcon, FilterIcon, SearchIcon } from '../../components/icons';
+import { CalendarIcon, FilterIcon, PinIcon, SearchIcon } from '../../components/icons';
 import { Button } from '../../components/ui/Button';
 import { EmptyState, ErrorState, LoadingRows } from '../../components/ui/States';
-import { formatDay, localDayKey, rangeEndIso, rangeStartIso, rupeesToCents } from '../../lib/format';
+import { rangeEndIso, rangeStartIso, rupeesToCents } from '../../lib/format';
 import { useNow } from '../../lib/useNow';
 import { useResource } from '../../lib/useResource';
 import { BookDialog } from './BookDialog';
 import { EMPTY_FILTERS, EventFilters, type FilterValues } from './EventFilters';
-import { EventRow } from './EventRow';
+import { EventCard } from './EventCard';
 
 const KEYS = Object.keys(EMPTY_FILTERS) as (keyof FilterValues)[];
 
@@ -32,15 +33,6 @@ function toSearch(v: FilterValues): EventSearch {
   };
 }
 
-function groupByDay(events: EventItem[]) {
-  const groups = new Map<string, EventItem[]>();
-  for (const e of [...events].sort((a, b) => a.startsAt.localeCompare(b.startsAt))) {
-    const key = localDayKey(e.startsAt);
-    groups.set(key, [...(groups.get(key) ?? []), e]);
-  }
-  return [...groups.entries()];
-}
-
 export function EventsPage() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
@@ -55,8 +47,16 @@ export function EventsPage() {
   const [booking, setBooking] = useState<EventItem | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const groups = useMemo(() => groupByDay(events.data ?? []), [events.data]);
-  const total = events.data?.length ?? 0;
+  const { city } = useCity();
+  // City is a client-side view over the list; turning it off shows every city.
+  const [cityOnly, setCityOnly] = useState(true);
+  const byCity = Boolean(city && cityOnly && !filters.venue);
+  const visible = useMemo(
+    () => (byCity ? (events.data ?? []).filter((e) => e.venue.toLowerCase().includes(city!.toLowerCase())) : (events.data ?? [])),
+    [events.data, byCity, city],
+  );
+  const sorted = useMemo(() => [...visible].sort((a, b) => a.startsAt.localeCompare(b.startsAt)), [visible]);
+  const total = visible.length;
 
   const apply = (v: FilterValues) => {
     const next = new URLSearchParams();
@@ -67,8 +67,8 @@ export function EventsPage() {
   const reset = () => setParams(new URLSearchParams());
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside aria-label="Filters" className="lg:sticky lg:top-6 lg:self-start">
+    <div className="mx-auto grid w-full max-w-7xl animate-rise gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <aside aria-label="Filters" className="lg:sticky lg:top-24 lg:self-start">
         <button
           type="button"
           onClick={() => setFiltersOpen((o) => !o)}
@@ -82,7 +82,7 @@ export function EventsPage() {
           </span>
           {filtering && <span className="text-sm text-signal">Active</span>}
         </button>
-        <div id="event-filters" className={`${filtersOpen ? 'mt-4 block' : 'hidden'} lg:mt-0 lg:block`}>
+        <div id="event-filters" className={`${filtersOpen ? 'mt-4 block' : 'hidden'} rounded-lg border border-line bg-paper p-4 lg:mt-0 lg:block`}>
           {/* Keyed by the URL so Back/Forward refills the form. */}
           <EventFilters key={query} initial={filters} onApply={apply} onReset={reset} active={filtering} />
         </div>
@@ -99,19 +99,40 @@ export function EventsPage() {
                 ? events.status === 'loading'
                   ? 'Loading events…'
                   : ''
-                : `${total} ${total === 1 ? 'event' : 'events'}${filtering ? ' match your search' : ' on sale'}`}
+                : `${total} ${total === 1 ? 'event' : 'events'}${filtering ? ' match your search' : ' on sale'}${byCity ? ` in ${city}` : ''}`}
             </p>
           </div>
+          {city && !filters.venue && (
+            <button
+              type="button"
+              onClick={() => setCityOnly((v) => !v)}
+              aria-pressed={cityOnly}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+                cityOnly ? 'border-signal bg-signal-soft' : 'border-line-strong text-muted hover:text-ink'
+              }`}
+            >
+              <PinIcon size={15} className="text-signal" />
+              Only {city}
+            </button>
+          )}
         </div>
 
         {events.status === 'error' && !events.data && (
           <ErrorState title="Events couldn't be loaded" message={events.error.message} onRetry={events.reload} />
         )}
 
-        {events.status === 'loading' && !events.data && <LoadingRows rows={5} label="Loading events" />}
+        {events.status === 'loading' && !events.data && <LoadingRows rows={4} label="Loading events" />}
 
         {events.data && total === 0 && (
-          filtering ? (
+          byCity && events.data.length > 0 ? (
+            <EmptyState
+              icon={<PinIcon />}
+              title={`Nothing in ${city} right now`}
+              action={<Button onClick={() => setCityOnly(false)}>Show all cities</Button>}
+            >
+              {events.data.length} {events.data.length === 1 ? 'event is' : 'events are'} on in other cities.
+            </EmptyState>
+          ) : filtering ? (
             <EmptyState
               icon={<SearchIcon />}
               title="No events match"
@@ -132,24 +153,16 @@ export function EventsPage() {
           </div>
         )}
 
-        {groups.length > 0 && (
-          <div className={`space-y-6 transition-opacity ${events.status === 'loading' ? 'opacity-60' : ''}`}>
-            {groups.map(([day, list]) => (
-              <section key={day} aria-labelledby={`day-${day}`}>
-                <h2 id={`day-${day}`} className="mb-2 flex items-baseline gap-3 border-b-2 border-ink pb-1.5">
-                  <span className="display text-xl">{formatDay(list[0]!.startsAt)}</span>
-                  <span className="text-sm text-muted">
-                    {list.length} {list.length === 1 ? 'event' : 'events'}
-                  </span>
-                </h2>
-                <ul className="divide-y divide-line border-b border-line bg-paper">
-                  {list.map((e) => (
-                    <EventRow key={e.id} event={e} now={now} onBook={setBooking} />
-                  ))}
-                </ul>
-              </section>
+        {sorted.length > 0 && (
+          <ul
+            className={`grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${events.status === 'loading' ? 'opacity-60' : ''}`}
+          >
+            {sorted.map((e, i) => (
+              <li key={e.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+                <EventCard event={e} now={now} onBook={setBooking} priority={i < 3} />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </section>
 

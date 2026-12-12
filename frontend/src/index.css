@@ -3,75 +3,111 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens. Every colour, font and radius in the app comes from here,
+ * Eventora design tokens. Every colour, font, radius and shadow comes from here,
  * so components use names (bg-paper, text-muted, border-line) instead of raw values.
- * Palette: near-black ink on warm-grey canvas, one signal red for primary actions,
- * and status colours used only for status.
+ * Night palette: near-black canvas, raised plum surfaces, one hot-pink accent for
+ * actions and highlights, green for prices, and status colours only for status.
  */
 @theme {
   --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
 
-  --color-ink: #111317;
-  --color-ink-soft: #2b2f36;
-  --color-muted: #5a616d;
-  --color-subtle: #8a909a;
-  --color-line: #e1e2e5;
-  --color-line-strong: #c9ccd1;
-  --color-canvas: #f3f3f0;
-  --color-paper: #ffffff;
+  --color-canvas: #0b0810;
+  --color-paper: #15111c;
+  --color-raised: #1e1828;
+  --color-ink: #f6f3f9;
+  --color-ink-soft: #d6d0de;
+  --color-muted: #a59db1;
+  --color-subtle: #7b7387;
+  --color-line: #2a2334;
+  --color-line-strong: #3c3348;
 
-  --color-signal: #d42a1f;
-  --color-signal-hover: #b3221a;
-  --color-signal-soft: #fdeceb;
+  --color-signal: #ff2e6e;
+  --color-signal-hover: #ff4f86;
+  --color-signal-soft: #3a1224;
+  --color-violet: #8b5cf6;
 
-  --color-ok: #0b6b3a;
-  --color-ok-soft: #e9f6ee;
-  --color-warn: #a14a00;
-  --color-warn-soft: #fff4e5;
-  --color-danger: #b3221a;
-  --color-danger-soft: #fdeceb;
+  --color-ok: #3ddc97;
+  --color-ok-soft: #0f2a1f;
+  --color-warn: #ffbf47;
+  --color-warn-soft: #2d220c;
+  --color-danger: #ff6b7a;
+  --color-danger-soft: #2e1218;
 
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
 
-  --shadow-pop: 0 1px 2px rgb(17 19 23 / 0.06), 0 8px 24px rgb(17 19 23 / 0.12);
+  --shadow-pop: 0 10px 40px rgb(0 0 0 / 0.55);
+  --shadow-glow: 0 8px 28px rgb(255 46 110 / 0.35);
 
   --animate-spin-slow: spin 0.8s linear infinite;
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.4s ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+    scroll-padding-top: 80px;
   }
   body {
     @apply bg-canvas text-ink font-sans antialiased;
     font-size: 16px;
     line-height: 1.5;
   }
-  /* One visible focus style for every interactive element. */
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-signal);
     outline-offset: 2px;
   }
   ::selection {
-    background: var(--color-signal-soft);
+    background: var(--color-signal);
+    color: white;
   }
   dialog::backdrop {
-    background: rgb(17 19 23 / 0.55);
+    background: rgb(5 3 8 / 0.75);
+  }
+  dialog[open] {
+    animation: var(--animate-rise);
+  }
+  input[type='date'],
+  input[type='datetime-local'] {
+    color-scheme: dark;
   }
 }
 
 @layer components {
-  /* Condensed headline style, like box-office signage. */
   .display {
-    font-stretch: 72%;
-    font-weight: 780;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     line-height: 1.05;
   }
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  /* Brand accent on a word inside a heading. */
+  .accent {
+    color: var(--color-signal);
   }
 }
 
@@ -80,6 +116,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

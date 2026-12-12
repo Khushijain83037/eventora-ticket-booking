@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
         {message && (
-          <div className="pointer-events-auto flex items-center gap-2 rounded-md bg-ink px-4 py-3 text-sm text-white shadow-pop">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-md border border-line-strong bg-raised px-4 py-3 text-sm text-ink shadow-pop">
             <CheckIcon size={16} />
             {message}
           </div>

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { CityPicker } from './CityPicker';
 
 const KEY = 'eventora.city';
-/** Stored when the visitor chooses to see every city, so the picker doesn't ask again. */
+/** Stored when the visitor chooses to see every city. */
 const ALL = '*';
 
 interface CityState {
@@ -10,25 +10,22 @@ interface CityState {
   city: string | null;
   setCity: (city: string | null) => void;
   openPicker: () => void;
-  /** False until the visitor has chosen a city or all cities. */
-  asked: boolean;
 }
 
 const CityContext = createContext<CityState | null>(null);
 
-function read(): string | null | undefined {
+function read(): string | null {
   try {
     const v = localStorage.getItem(KEY);
-    if (v === null) return undefined; // never asked
-    return v === ALL ? null : v;
+    return v === null || v === ALL ? null : v;
   } catch {
     return null;
   }
 }
 
-/** Remembers the visitor's city. The site layout asks for it on the first visit. */
+/** Remembers the visitor's city. The picker opens only when they click the city button. */
 export function CityProvider({ children }: { children: ReactNode }) {
-  const [stored, setStored] = useState<string | null | undefined>(read);
+  const [stored, setStored] = useState<string | null>(read);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const setCity = useCallback((city: string | null) => {
@@ -42,7 +39,7 @@ export function CityProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<CityState>(
-    () => ({ city: stored ?? null, setCity, openPicker: () => setPickerOpen(true), asked: stored !== undefined }),
+    () => ({ city: stored, setCity, openPicker: () => setPickerOpen(true) }),
     [stored, setCity],
   );
 
@@ -51,9 +48,9 @@ export function CityProvider({ children }: { children: ReactNode }) {
       {children}
       <CityPicker
         open={pickerOpen}
-        current={stored ?? null}
+        current={stored}
         onChoose={setCity}
-        onClose={() => (stored === undefined ? setCity(null) : setPickerOpen(false))}
+        onClose={() => setPickerOpen(false)}
       />
     </CityContext.Provider>
   );

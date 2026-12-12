@@ -101,6 +101,7 @@ describe.skipIf(!hasTestDb)('API against the test database', () => {
     expect(cancelled.status).toBe(200);
     const after = await db.event.findUniqueOrThrow({ where: { id } });
     expect(after.seatsAvailable).toBe(5);
+    expect(after.priceCents).toBe(90_000);
 
     const twice = await request(app).post(`/api/bookings/${booked.body.booking.id}/cancel`).set(user);
     expect(twice.status).toBe(409);

@@ -146,10 +146,19 @@ describe('EventService', () => {
       await expect(service.update(id, valid)).rejects.toThrow(NotFoundError);
     });
 
+    it('leaves the seat count alone, so bookings made while the form was open are not undone', async () => {
+      const created = await service.create(valid);
+      await store.bookingRepo.reserve({ userId: 1, eventId: created.id, tickets: 2, now: NOW });
+
+      const updated = await service.update(String(created.id), { ...valid, name: 'Renamed', seatsAvailable: 500 });
+
+      expect(updated.seatsAvailable).toBe(498);
+    });
+
     it('validates the new details', async () => {
       const created = await service.create(valid);
 
-      await expect(service.update(String(created.id), { ...valid, seatsAvailable: -1 })).rejects.toThrow(ValidationError);
+      await expect(service.update(String(created.id), { ...valid, priceCents: -1 })).rejects.toThrow(ValidationError);
     });
   });
 

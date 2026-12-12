@@ -22,6 +22,7 @@ export interface CreateUserData {
 
 export interface UserRepository {
   findByEmail(email: string): Promise<UserRecord | null>;
+  findById(id: number): Promise<UserRecord | null>;
   create(data: CreateUserData): Promise<UserRecord>;
 }
 
@@ -37,6 +38,8 @@ export interface TokenPayload {
 
 export interface TokenService {
   sign(payload: TokenPayload): string;
+  /** The payload of a valid, unexpired token; null for anything else. */
+  verify(token: string): TokenPayload | null;
 }
 
 export interface AuthResult {

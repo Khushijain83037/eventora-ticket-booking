@@ -30,9 +30,9 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon, title, children, action }: EmptyStateProps) {
   return (
-    <div className="rounded-lg border border-dashed border-line-strong bg-paper px-6 py-12 text-center">
-      <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-md bg-raised text-muted">{icon}</div>
-      <h3 className="text-lg font-semibold">{title}</h3>
+    <div className="rounded-lg bg-raised px-6 py-14 text-center">
+      <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-paper text-ink shadow-card">{icon}</div>
+      <h3 className="display text-xl">{title}</h3>
       {children && <p className="mx-auto mt-1 max-w-md text-[15px] text-muted">{children}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
@@ -41,7 +41,7 @@ export function EmptyState({ icon, title, children, action }: EmptyStateProps) {
 
 export function ErrorState({ title, message, onRetry }: { title: string; message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-col gap-4 border border-danger/30 bg-danger-soft px-5 py-5 sm:flex-row sm:items-center">
+    <div role="alert" className="flex flex-col gap-4 rounded-lg border border-danger/25 bg-danger-soft px-5 py-5 sm:flex-row sm:items-center">
       <AlertIcon size={22} className="shrink-0 text-danger" />
       <div className="flex-1">
         <p className="font-semibold text-ink">{title}</p>

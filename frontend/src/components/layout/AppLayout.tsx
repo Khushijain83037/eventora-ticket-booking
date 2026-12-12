@@ -16,8 +16,3 @@ export function AppLayout() {
     </div>
   );
 }
-
-/** Standard page width and padding for inner pages. */
-export function PageContainer({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto w-full max-w-7xl animate-rise px-4 py-8 sm:px-6 sm:py-10">{children}</div>;
-}

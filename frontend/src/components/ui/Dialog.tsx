@@ -42,7 +42,7 @@ export function Dialog({ open, onClose, title, description, children, size = 'sm
         // A click on the backdrop lands on the dialog element itself.
         if (e.target === ref.current && !busy) onClose();
       }}
-      className={`m-auto w-[calc(100%-2rem)] rounded-lg border border-line-strong bg-paper p-0 text-ink shadow-pop ${
+      className={`m-auto w-[calc(100%-2rem)] rounded-lg border-0 bg-paper p-0 text-ink shadow-pop ${
         size === 'md' ? 'max-w-xl' : 'max-w-md'
       }`}
     >

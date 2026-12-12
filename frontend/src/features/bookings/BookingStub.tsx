@@ -20,11 +20,11 @@ export function BookingStub({ booking, cancellable, onCancel }: BookingStubProps
   const start = new Date(event.startsAt);
 
   return (
-    <li className={`flex flex-col overflow-hidden rounded-lg border border-line bg-paper transition hover:border-line-strong sm:flex-row ${cancelled ? 'text-muted' : ''}`}>
+    <li className={`flex flex-col overflow-hidden rounded-lg bg-paper shadow-card sm:flex-row ${cancelled ? 'text-muted' : ''}`}>
       <div className="flex flex-1 gap-4 p-4 sm:p-5">
         <div
           className={`flex w-14 shrink-0 flex-col self-start items-center justify-center rounded-md py-2 ${
-            cancelled ? 'bg-raised' : 'bg-signal text-white'
+            cancelled ? 'bg-raised' : 'bg-sun text-ink'
           }`}
           aria-hidden="true"
         >

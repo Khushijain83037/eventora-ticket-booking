@@ -82,9 +82,9 @@ export function EventsPage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl animate-rise gap-x-8 gap-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <nav aria-label="Categories" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:col-span-2">
-        <ul className="flex gap-2">
+    <div className="mx-auto grid w-full max-w-[1280px] gap-x-10 gap-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:px-12">
+      <nav aria-label="Categories" className="-mx-4 overflow-x-auto border-b border-line px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:col-span-2">
+        <ul className="flex gap-1">
           {[{ value: '', label: 'All' }, ...CATEGORIES].map((c) => {
             const active = !savedOnly && filters.category === c.value;
             return (
@@ -93,8 +93,8 @@ export function EventsPage() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => pickCategory(c.value)}
-                  className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${
-                    active ? 'border-signal bg-signal text-white' : 'border-line-strong text-ink-soft hover:border-ink-soft hover:text-ink'
+                  className={`-mb-px inline-flex min-h-12 items-center border-b-2 px-3 text-sm transition-colors duration-150 ${
+                    active ? 'border-ink font-semibold text-ink' : 'border-transparent font-medium text-muted hover:text-ink'
                   }`}
                 >
                   {c.label}
@@ -108,8 +108,8 @@ export function EventsPage() {
                 type="button"
                 aria-pressed={savedOnly}
                 onClick={() => setParams(savedOnly ? new URLSearchParams() : new URLSearchParams({ saved: '1' }))}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                  savedOnly ? 'border-signal bg-signal text-white' : 'border-line-strong text-ink-soft hover:border-ink-soft hover:text-ink'
+                className={`-mb-px inline-flex min-h-12 items-center gap-1.5 border-b-2 px-3 text-sm transition-colors duration-150 ${
+                  savedOnly ? 'border-ink font-semibold text-ink' : 'border-transparent font-medium text-muted hover:text-ink'
                 }`}
               >
                 <HeartIcon size={15} filled={savedOnly} />
@@ -120,7 +120,7 @@ export function EventsPage() {
         </ul>
       </nav>
 
-      <aside aria-label="Filters" className="lg:sticky lg:top-24 lg:self-start">
+      <aside aria-label="Filters" className="lg:sticky lg:top-20 lg:self-start">
         <button
           type="button"
           onClick={() => setFiltersOpen((o) => !o)}
@@ -134,7 +134,7 @@ export function EventsPage() {
           </span>
           {filtering && <span className="text-sm text-signal">Active</span>}
         </button>
-        <div id="event-filters" className={`${filtersOpen ? 'mt-4 block' : 'hidden'} rounded-lg border border-line bg-paper p-4 lg:mt-0 lg:block`}>
+        <div id="event-filters" className={`${filtersOpen ? 'mt-4 block' : 'hidden'} rounded-lg bg-paper p-4 shadow-card lg:mt-0 lg:block`}>
           {/* Keyed by the URL so Back/Forward refills the form. */}
           <EventFilters key={query} initial={filters} onApply={apply} onReset={reset} active={filtering} />
         </div>
@@ -143,7 +143,7 @@ export function EventsPage() {
       <section aria-labelledby="events-heading" aria-busy={events.status === 'loading'}>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 id="events-heading" className="display text-[34px] sm:text-[40px]">
+            <h1 id="events-heading" className="display text-[28px] sm:text-[32px]">
               {savedOnly ? 'Saved events' : filtering ? 'Search results' : 'Upcoming events'}
             </h1>
             <p className="text-[15px] text-muted" aria-live="polite">
@@ -159,7 +159,7 @@ export function EventsPage() {
               type="button"
               onClick={() => setCityOnly((v) => !v)}
               aria-pressed={cityOnly}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3.5 text-sm font-medium transition-colors duration-150 ${
                 cityOnly ? 'border-signal bg-signal-soft' : 'border-line-strong text-muted hover:text-ink'
               }`}
             >
@@ -211,10 +211,10 @@ export function EventsPage() {
 
         {sorted.length > 0 && (
           <ul
-            className={`grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${events.status === 'loading' ? 'opacity-60' : ''}`}
+            className={`grid grid-cols-1 gap-x-6 gap-y-10 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${events.status === 'loading' ? 'opacity-60' : ''}`}
           >
             {sorted.map((e, i) => (
-              <li key={e.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+              <li key={e.id}>
                 <EventCard
                   event={e}
                   now={now}

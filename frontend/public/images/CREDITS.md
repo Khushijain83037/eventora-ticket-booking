@@ -6,9 +6,9 @@ They were resized and converted to WebP for fast loading.
 
 | File | Unsplash photo |
 |---|---|
-| hero.webp | https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd (crowd at a DJ set) |
+| hero.webp | https://unsplash.com/photos/people-gathering-on-concert-field-bn-D2bCvpik (confetti over a festival crowd) |
 | banner.webp | https://images.unsplash.com/photo-1601747297625-cf77828558db (fireworks over city) |
-| auth.webp | https://unsplash.com/photos/group-of-people-in-front-of-stage-ZhQCZjr9fHo |
+| auth.webp | https://images.unsplash.com/photo-1603228254119-e6a4d095dc59 (Holi crowd, tall crop) |
 | concert-1.webp | https://unsplash.com/photos/crowd-facing-lighted-stage-eXVd7gDPO9A |
 | concert-2.webp | https://unsplash.com/photos/excited-crowd-cheering-at-concert-or-event-nPz8akkUmDI |
 | concert-3.webp | https://unsplash.com/photos/concert-crowd-with-purple-confetti-3BcNKoySAq0 |

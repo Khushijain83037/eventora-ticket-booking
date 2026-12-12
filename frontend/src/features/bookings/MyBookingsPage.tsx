@@ -34,10 +34,10 @@ export function MyBookingsPage() {
   const shown = view === 'upcoming' ? upcoming : past;
 
   return (
-    <div className="mx-auto w-full max-w-3xl animate-rise px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="display text-[34px] sm:text-[40px]">My bookings</h1>
+          <h1 className="display text-[28px] sm:text-[32px]">My bookings</h1>
           <p className="text-[15px] text-muted">Cancel any confirmed booking until its event starts.</p>
         </div>
         {bookings.data && bookings.data.length > 0 && (

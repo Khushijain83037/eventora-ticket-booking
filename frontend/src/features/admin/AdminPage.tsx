@@ -22,10 +22,10 @@ export function AdminPage() {
   const list = [...(events.data ?? [])].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 
   return (
-    <div className="mx-auto w-full max-w-7xl animate-rise px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-12">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="display text-[34px] sm:text-[40px]">Manage events</h1>
+          <h1 className="display text-[28px] sm:text-[32px]">Manage events</h1>
           <p className="text-[15px] text-muted">Create events, change details, release more seats or take an event off sale.</p>
         </div>
         <Button variant="primary" icon={<PlusIcon size={16} />} onClick={() => setEditing(null)}>
@@ -50,7 +50,7 @@ export function AdminPage() {
       )}
 
       {list.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-paper">
+        <div className="overflow-x-auto rounded-lg bg-paper shadow-card">
           <table className="w-full min-w-[760px] text-left text-[15px]">
             <caption className="sr-only">Upcoming events</caption>
             <thead className="border-b border-line-strong text-sm text-muted">

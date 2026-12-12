@@ -1,5 +1,5 @@
 import type { EventItem } from '../../api/types';
-import { ArrowRightIcon, CalendarIcon, HeartIcon, PinIcon } from '../../components/icons';
+import { HeartIcon } from '../../components/icons';
 import { getBookability, seatsLabel } from '../../lib/booking';
 import { imageFor } from '../../lib/eventImages';
 import { formatDay, formatPrice, formatTime } from '../../lib/format';
@@ -9,8 +9,12 @@ interface EventCardProps {
   event: EventItem;
   now: Date;
   onBook: (event: EventItem) => void;
-  /** poster: large card with a Book Now button. compact: shorter card for long lists. */
-  variant?: 'poster' | 'compact';
+  /**
+   * poster: photo with details underneath, for grids.
+   * feature: a larger version for the editorial row.
+   * compact: a thumbnail row for lists; the whole row opens booking.
+   */
+  variant?: 'poster' | 'feature' | 'compact';
   /** Eager-load images for cards above the fold. */
   priority?: boolean;
   /** Offer the heart only when there is somewhere to save to (signed in). */
@@ -18,18 +22,54 @@ interface EventCardProps {
   onToggleSave?: (eventId: number) => void;
 }
 
-const disabledLabel = { 'sold-out': 'Sold out', started: 'Started' } as const;
+const blockedLabel = { 'sold-out': 'Sold out', started: 'Started' } as const;
 
-/** Event card: photo, title, when and where, category, price, seats and the Book action. */
 export function EventCard({ event, now, onBook, variant = 'poster', priority = false, saved = false, onToggleSave }: EventCardProps) {
   const { canBook, reason } = getBookability(event, now);
-  const blocked = disabledLabel[reason as keyof typeof disabledLabel];
-  const low = event.seatsAvailable > 0 && event.seatsAvailable <= 10;
-  const compact = variant === 'compact';
+  const blocked = blockedLabel[reason as keyof typeof blockedLabel];
+  const props = { event, canBook, blocked, onBook, priority, saved, onToggleSave };
+  return variant === 'compact' ? <CompactRow {...props} /> : <Poster {...props} large={variant === 'feature'} />;
+}
 
+interface InnerProps {
+  event: EventItem;
+  canBook: boolean;
+  blocked?: string;
+  onBook: (event: EventItem) => void;
+  priority: boolean;
+  saved: boolean;
+  onToggleSave?: (eventId: number) => void;
+}
+
+const when = (e: EventItem) => `${formatDay(e.startsAt)} · ${formatTime(e.startsAt)}`;
+
+function Availability({ seats, className = '' }: { seats: number; className?: string }) {
+  if (seats <= 0) return null;
+  const low = seats <= 10;
+  return <span className={`tabular text-[13px] ${low ? 'font-medium text-warn' : 'text-muted'} ${className}`}>{seatsLabel(seats)}</span>;
+}
+
+function SaveButton({ event, saved, onToggleSave, className = '' }: Pick<InnerProps, 'event' | 'saved' | 'onToggleSave'> & { className?: string }) {
+  if (!onToggleSave) return null;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-paper transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-pop">
-      <div className={`relative overflow-hidden bg-raised ${compact ? 'aspect-[16/8]' : 'aspect-[16/10]'}`}>
+    <button
+      type="button"
+      onClick={() => onToggleSave(event.id)}
+      aria-pressed={saved}
+      aria-label={`Save ${event.name}`}
+      className={`z-10 inline-flex size-9 items-center justify-center rounded-full bg-paper shadow-card transition duration-150 hover:scale-105 active:scale-95 ${
+        saved ? 'text-signal' : 'text-ink'
+      } ${className}`}
+    >
+      <HeartIcon size={17} filled={saved} />
+    </button>
+  );
+}
+
+function Poster({ event, canBook, blocked, onBook, priority, saved, onToggleSave, large }: InnerProps & { large: boolean }) {
+  return (
+    <article className="group flex h-full flex-col">
+      <div className={`relative overflow-hidden rounded-lg bg-raised ${large ? 'aspect-[16/10]' : 'aspect-[4/3]'}`}>
         <img
           src={imageFor(event)}
           alt=""
@@ -37,93 +77,85 @@ export function EventCard({ event, now, onBook, variant = 'poster', priority = f
           height={500}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          className={`size-full object-cover transition duration-500 group-hover:scale-105 ${canBook ? '' : 'grayscale-[60%]'}`}
+          className={`size-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03] ${canBook ? '' : 'opacity-60 grayscale'}`}
         />
-        {blocked && (
-          <span className="absolute left-3 top-3 rounded-md bg-canvas/85 px-2 py-1 text-xs font-bold uppercase tracking-wide text-ink backdrop-blur">
-            {blocked}
-          </span>
-        )}
+        <SaveButton event={event} saved={saved} onToggleSave={onToggleSave} className="absolute right-3 top-3" />
       </div>
 
-      {onToggleSave && (
-        <button
-          type="button"
-          onClick={() => onToggleSave(event.id)}
-          aria-pressed={saved}
-          aria-label={`Save ${event.name}`}
-          className={`absolute right-2.5 top-2.5 z-10 inline-flex size-9 items-center justify-center rounded-full backdrop-blur transition active:scale-90 ${
-            saved ? 'bg-signal text-white' : 'bg-canvas/60 text-white hover:bg-canvas/85'
-          }`}
-        >
-          <HeartIcon size={18} filled={saved} />
-        </button>
-      )}
+      <div className="flex flex-1 flex-col pt-3">
+        <p className="kicker text-signal">{when(event)}</p>
+        <h3 className={`mt-1 line-clamp-2 font-semibold leading-snug text-ink ${large ? 'display text-[22px] sm:text-2xl' : 'text-base'}`}>
+          {event.name}
+        </h3>
+        <p className="mt-1 line-clamp-1 text-sm text-muted">{event.venue}</p>
 
-      <div className={`flex flex-1 flex-col ${compact ? 'p-3.5' : 'p-4'}`}>
-        <h3 className={`line-clamp-2 font-bold leading-snug ${compact ? 'text-[15px]' : 'text-[17px]'}`}>{event.name}</h3>
-        <p className="mt-2 flex items-center gap-2 text-sm text-ink-soft">
-          <CalendarIcon size={15} className="shrink-0 text-signal" />
-          <span>
-            {formatDay(event.startsAt)} · {formatTime(event.startsAt)}
-          </span>
-        </p>
-        <p className="mt-1 flex items-start gap-2 text-sm text-muted">
-          <PinIcon size={15} className="mt-0.5 shrink-0 text-signal" />
-          <span className="line-clamp-1">{event.venue}</span>
-        </p>
-
-        {!compact && (
-          <p className="mt-3">
-            <span className="inline-flex rounded-md bg-raised px-2 py-0.5 text-xs font-semibold text-ink-soft">{categoryLabel(event.category)}</span>
-          </p>
-        )}
-
-        <div className={`mt-auto flex items-end justify-between gap-3 ${compact ? 'pt-3' : 'pt-4'}`}>
-          {compact && (
-            <span className="inline-flex rounded-full border border-line-strong px-2.5 py-0.5 text-xs font-semibold text-ink-soft">
-              {categoryLabel(event.category)}
+        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+          <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+            <span className="text-muted">
+              From <span className="tabular font-semibold text-ink">{formatPrice(event.priceCents)}</span>
             </span>
+            <Availability seats={event.seatsAvailable} />
+            <span className="sr-only">
+              {categoryLabel(event.category)} · code {event.code}
+            </span>
+          </p>
+          {canBook ? (
+            <button
+              type="button"
+              onClick={() => onBook(event)}
+              aria-label={`Book tickets for ${event.name}`}
+              className={`inline-flex shrink-0 items-center rounded-md bg-signal font-semibold text-white shadow-button transition duration-150 hover:bg-signal-hover active:translate-y-px ${
+                large ? 'min-h-10 px-4 text-sm' : 'min-h-9 px-3.5 text-[13px]'
+              }`}
+            >
+              Book
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="inline-flex min-h-9 shrink-0 cursor-not-allowed items-center rounded-md bg-raised px-3.5 text-[13px] font-semibold text-muted"
+            >
+              {blocked}
+            </button>
           )}
-          <div className={compact ? 'text-right' : ''}>
-            <p className="text-sm text-ink-soft">
-              From <span className="tabular text-base font-bold text-ok">{formatPrice(event.priceCents)}</span>
-            </p>
-            <p className={`tabular text-xs ${low ? 'font-semibold text-warn' : 'text-subtle'}`}>
-              {event.seatsAvailable > 0 ? seatsLabel(event.seatsAvailable) : ''}
-              <span className="sr-only"> · code {event.code}</span>
-            </p>
-          </div>
-          {!compact &&
-            (canBook ? (
-              <button
-                type="button"
-                onClick={() => onBook(event)}
-                aria-label={`Book tickets for ${event.name}`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-signal px-3.5 text-sm font-semibold text-white transition hover:bg-signal-hover active:scale-[0.97]"
-              >
-                Book Now
-                <ArrowRightIcon size={15} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled
-                className="inline-flex min-h-9 cursor-not-allowed items-center rounded-md border border-line-strong px-3.5 text-sm font-semibold text-muted"
-              >
-                {blocked}
-              </button>
-            ))}
         </div>
       </div>
+    </article>
+  );
+}
 
-      {/* Compact cards are booked by clicking anywhere on the card; the heart sits above this. */}
-      {compact &&
-        (canBook ? (
-          <button type="button" onClick={() => onBook(event)} aria-label={`Book tickets for ${event.name}`} className="absolute inset-0 rounded-xl" />
-        ) : (
-          <button type="button" disabled aria-label={blocked} className="sr-only" />
-        ))}
+/** List row: thumbnail, details, price. The row itself is the Book control. */
+function CompactRow({ event, canBook, blocked, onBook, saved, onToggleSave }: InnerProps) {
+  return (
+    <article className="group relative flex items-center gap-4 rounded-lg p-2 transition-colors duration-150 hover:bg-raised">
+      <div className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-md bg-raised sm:w-28">
+        <img
+          src={imageFor(event)}
+          alt=""
+          width={224}
+          height={168}
+          loading="lazy"
+          decoding="async"
+          className={`size-full object-cover ${canBook ? '' : 'opacity-60 grayscale'}`}
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="kicker text-signal">{when(event)}</p>
+        <h3 className="mt-0.5 truncate text-[15px] font-semibold text-ink">{event.name}</h3>
+        <p className="truncate text-[13px] text-muted">{event.venue}</p>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px]">
+          <span className="tabular font-semibold text-ink">{formatPrice(event.priceCents)}</span>
+          {blocked ? <span className="font-medium text-muted">{blocked}</span> : <Availability seats={event.seatsAvailable} />}
+        </p>
+      </div>
+      <SaveButton event={event} saved={saved} onToggleSave={onToggleSave} className="relative shrink-0" />
+
+      {canBook ? (
+        <button type="button" onClick={() => onBook(event)} aria-label={`Book tickets for ${event.name}`} className="absolute inset-0 rounded-lg" />
+      ) : (
+        <button type="button" disabled aria-label={blocked} className="sr-only" />
+      )}
     </article>
   );
 }

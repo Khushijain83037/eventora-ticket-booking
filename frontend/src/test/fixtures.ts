@@ -9,6 +9,7 @@ export const makeEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
   startsAt: '2026-12-20T14:00:00Z',
   priceCents: 150000,
   seatsAvailable: 40,
+  imageUrl: null,
   ...overrides,
 });
 

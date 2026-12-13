@@ -2,6 +2,8 @@
 
 Eventora is a full-stack ticket booking app built for the Incubyte TDD kata "Event Ticket Booking System". People sign up, browse and search upcoming events, book tickets and cancel bookings. Admins create, edit and delete events and release more seats.
 
+**Live demo:** _link added once deployed_ (the free API sleeps when idle, so the first request can take up to a minute).
+
 ![Home page](docs/screenshots/home.jpg)
 
 ## Features
@@ -139,6 +141,15 @@ Every route except register, login and health needs `Authorization: Bearer <toke
 - Helmet security headers, CORS for the configured frontend origin only, a 10 kB body limit, `Cache-Control: no-store`, and no stack traces or database errors in responses.
 - The database enforces non-negative seats and prices, at least one ticket, and total = price × tickets.
 - The server refuses to start with a short or placeholder JWT secret. Secrets live only in the git-ignored `.env` files, and no source maps are shipped.
+
+## Deploying
+
+The live demo runs on free tiers: PostgreSQL on [Neon](https://neon.tech), the API on [Render](https://render.com) and the frontend on [Vercel](https://vercel.com). No secret is stored in the repository.
+
+1. **Database (Neon):** create a project and copy the **direct** connection string (connection pooling off), since Prisma migrations need a direct connection.
+2. **API (Render):** New → Blueprint → pick this repo. [`render.yaml`](render.yaml) builds the API, runs `prisma migrate deploy`, seeds the admin and sample events, and generates `JWT_SECRET`. When asked, fill in `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `FRONTEND_ORIGIN` (the Vercel address from step 3, which can be added after the first deploy).
+3. **Frontend (Vercel):** import the repo with root directory `frontend` and set `VITE_API_URL` to the Render address (for example `https://eventora-api.onrender.com`). [`frontend/vercel.json`](frontend/vercel.json) sends every route to the single-page app.
+4. Put the Vercel address in Render's `FRONTEND_ORIGIN` so CORS lets it through, and redeploy the API.
 
 ## Screenshots
 

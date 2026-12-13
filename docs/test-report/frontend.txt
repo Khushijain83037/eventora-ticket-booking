@@ -1,0 +1,185 @@
+
+ RUN  v4.1.12 frontend
+      Coverage enabled with v8
+
+ ✓ src/lib/registration.test.ts > validateRegistration > accepts a complete form 5ms
+ ✓ src/lib/registration.test.ts > validateRegistration > asks to repeat the password, and for the two to match 1ms
+ ✓ src/lib/registration.test.ts > validateRegistration > checks name, email and password length like the API 1ms
+ ✓ src/lib/registration.test.ts > validateRegistration > measures the password limit in bytes, as bcrypt does 0ms
+ ✓ src/lib/adminTable.test.ts > eventStatus > is on sale, sold out or started 5ms
+ ✓ src/lib/adminTable.test.ts > adminStats > counts events, upcoming events and seats still on sale 2ms
+ ✓ src/lib/adminTable.test.ts > filterEvents > matches name, code or venue, ignoring case 1ms
+ ✓ src/lib/adminTable.test.ts > filterEvents > filters by category, and returns everything with no filters 3ms
+ ✓ src/lib/adminTable.test.ts > paginate > returns the requested page and the page count 1ms
+ ✓ src/lib/adminTable.test.ts > paginate > keeps the page in range 0ms
+ ✓ src/lib/booking.test.ts > getBookability > allows booking a future event with seats left 8ms
+ ✓ src/lib/booking.test.ts > getBookability > blocks a sold-out event 1ms
+ ✓ src/lib/booking.test.ts > getBookability > blocks an event that has started 0ms
+ ✓ src/lib/booking.test.ts > getBookability > treats the exact start time as started 1ms
+ ✓ src/lib/booking.test.ts > getBookability > reports started before sold out when both apply 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > accepts "1" 1ms
+ ✓ src/lib/booking.test.ts > validateTickets > accepts "4" 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > accepts " 40 " 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > accepts 3 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > rejects "" 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > rejects "0" 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > rejects "-2" 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > rejects "2.5" 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > rejects "2abc" 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > rejects "1e2" 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > rejects "41" 0ms
+ ✓ src/lib/booking.test.ts > validateTickets > uses the singular when one seat is left 0ms
+ ✓ src/lib/booking.test.ts > canCancel > allows cancelling a confirmed booking before the event 1ms
+ ✓ src/lib/booking.test.ts > canCancel > refuses a booking that is already cancelled 0ms
+ ✓ src/lib/booking.test.ts > canCancel > refuses once the event has started 0ms
+ ✓ src/lib/booking.test.ts > seatsLabel > labels 0 seats as "Sold out" 0ms
+ ✓ src/lib/booking.test.ts > seatsLabel > labels 1 seats as "Last seat" 0ms
+ ✓ src/lib/booking.test.ts > seatsLabel > labels 8 seats as "8 left" 0ms
+ ✓ src/lib/booking.test.ts > seatsLabel > labels 10 seats as "10 left" 0ms
+ ✓ src/lib/booking.test.ts > seatsLabel > labels 11 seats as "11 seats" 0ms
+ ✓ src/lib/booking.test.ts > seatsLabel > labels 240 seats as "240 seats" 0ms
+ ✓ src/lib/weekend.test.ts > weekendRange > on a weekday, is the coming Saturday and Sunday 6ms
+ ✓ src/lib/weekend.test.ts > weekendRange > on Saturday, is today and tomorrow 1ms
+ ✓ src/lib/weekend.test.ts > weekendRange > on Sunday, is the weekend already under way 1ms
+ ✓ src/lib/weekend.test.ts > weekendRange > crosses month and year ends 0ms
+ ✓ src/lib/weekend.test.ts > isThisWeekend > includes events on Saturday and Sunday 1ms
+ ✓ src/lib/weekend.test.ts > isThisWeekend > leaves out Friday and the Monday after 0ms
+ ✓ src/lib/cities.test.ts > nearestCity > picks the listed city a position is in 4ms
+ ✓ src/lib/cities.test.ts > nearestCity > picks the closest listed city for a town that is not listed 0ms
+ ✓ src/lib/cities.test.ts > distanceKm > is zero for the same point and about 1,150 km from Delhi to Mumbai 1ms
+ ✓ src/lib/recommend.test.ts > recommend > needs at least two saved upcoming events before it suggests anything 5ms
+ ✓ src/lib/recommend.test.ts > recommend > suggests bookable, unsaved events in the saved categories, soonest first 29ms
+ ✓ src/lib/recommend.test.ts > recommend > ignores saved events that have already started 1ms
+ ✓ src/lib/eventDetails.test.ts > similarEvents > puts the same category first, then the same city, soonest first, without the event itself 6ms
+ ✓ src/lib/eventDetails.test.ts > similarEvents > leaves out events that have started or sold out 1ms
+ ✓ src/lib/eventDetails.test.ts > similarEvents > returns at most the limit 25ms
+ ✓ src/lib/eventDetails.test.ts > directionsUrl > opens a map search for the venue 1ms
+ ✓ src/lib/eventDetails.test.ts > bookingState > is upcoming for a confirmed booking before the event 1ms
+ ✓ src/lib/eventDetails.test.ts > bookingState > is completed for a confirmed booking once the event has started 0ms
+ ✓ src/lib/eventDetails.test.ts > bookingState > is cancelled whatever the date 0ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > accepts https://images.unsplash.com/photo-1?w=800 5ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > accepts /images/concert-1.webp 1ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > rejects empty 0ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > rejects plain http 0ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > rejects javascript 0ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > rejects data 0ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > rejects protocol-relative 0ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > rejects path outside /images 0ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > rejects path traversal 0ms
+ ✓ src/lib/eventImages.test.ts > isAllowedImageUrl > rejects not a URL 0ms
+ ✓ src/lib/eventImages.test.ts > imageFor > uses the event's own image when it is allowed 0ms
+ ✓ src/lib/eventImages.test.ts > imageFor > falls back to a category photo when the image is missing or not allowed 1ms
+ ✓ src/lib/eventImages.test.ts > imageFor > gives the same event the same photo every time 0ms
+ ✓ src/lib/eventImages.test.ts > imageFor > has a photo for every category 1ms
+ ✓ src/lib/format.test.ts > formatPrice > formats whole rupees with Indian grouping 38ms
+ ✓ src/lib/format.test.ts > formatPrice > keeps paise when there are any 2ms
+ ✓ src/lib/format.test.ts > formatPrice > shows free events as Free 1ms
+ ✓ src/lib/format.test.ts > rupeesToCents > converts "1500" without floating-point drift 1ms
+ ✓ src/lib/format.test.ts > rupeesToCents > converts "19.99" without floating-point drift 0ms
+ ✓ src/lib/format.test.ts > rupeesToCents > converts "0" without floating-point drift 0ms
+ ✓ src/lib/format.test.ts > rupeesToCents > converts "  250.5 " without floating-point drift 0ms
+ ✓ src/lib/format.test.ts > rupeesToCents > returns null for "" 1ms
+ ✓ src/lib/format.test.ts > rupeesToCents > returns null for "abc" 2ms
+ ✓ src/lib/format.test.ts > rupeesToCents > returns null for "-5" 0ms
+ ✓ src/lib/format.test.ts > rupeesToCents > returns null for "1.234" 0ms
+ ✓ src/lib/format.test.ts > rupeesToCents > returns null for "1e3" 0ms
+ ✓ src/lib/format.test.ts > date formatting in a fixed time zone > formats the day 7ms
+ ✓ src/lib/format.test.ts > date formatting in a fixed time zone > formats the time 1ms
+ ✓ src/lib/format.test.ts > datetime-local conversion > reads the input as local time, not UTC 1ms
+ ✓ src/lib/format.test.ts > datetime-local conversion > round-trips an ISO date back into the input format 1ms
+ ✓ src/lib/format.test.ts > datetime-local conversion > returns null for an empty input 0ms
+ ✓ src/lib/format.test.ts > search date range > starts at local midnight of the from date 1ms
+ ✓ src/lib/format.test.ts > search date range > ends at the last millisecond of the to date, so events later that day are included 0ms
+ ✓ src/lib/format.test.ts > search date range > returns undefined when no date is chosen 1ms
+ ✓ src/lib/saved.test.ts > useSaved > saves and unsaves an event 59ms
+ ✓ src/lib/saved.test.ts > useSaved > keeps each account’s saved list separate 10ms
+ ✓ src/lib/saved.test.ts > useSaved > ignores a corrupted stored value 4ms
+ ✓ src/auth/returnPath.test.ts > returnPath > returns to the page that asked for a login 4ms
+ ✓ src/auth/returnPath.test.ts > returnPath > falls back to the events list when there is no page 1ms
+ ✓ src/auth/returnPath.test.ts > returnPath > never leaves the app 0ms
+ ✓ src/features/events/EventCard.test.tsx > EventCard > shows the event details 115ms
+ ✓ src/features/events/EventCard.test.tsx > EventCard > opens booking for an event with seats left 155ms
+ ✓ src/features/events/EventCard.test.tsx > EventCard > disables the button when the event is sold out 27ms
+ ✓ src/features/events/EventCard.test.tsx > EventCard > disables the button once the event has started 18ms
+ ✓ src/features/events/BookDialog.test.tsx > BookDialog > starts at one ticket and shows the total 248ms
+ ✓ src/features/events/EventCard.test.tsx > EventCard > has no save button when saving is not offered (signed out) 17ms
+ ✓ src/features/events/EventCard.test.tsx > EventCard > saves and unsaves the event with the heart button 86ms
+ ✓ src/features/events/BookDialog.test.tsx > BookDialog > updates the total when tickets are added 112ms
+ ✓ src/features/events/BookDialog.test.tsx > BookDialog > cannot go above the seats left 96ms
+ ✓ src/features/events/EventCard.test.tsx > EventCard > compact cards still show the price and open booking 61ms
+ ✓ src/features/events/EventCard.test.tsx > EventCard > links the event name to its details page in both layouts 30ms
+ ✓ src/features/events/BookDialog.test.tsx > BookDialog > explains an invalid ticket count and blocks booking 151ms
+ ✓ src/features/events/BookDialog.test.tsx > BookDialog > books once even if the button is clicked twice, then confirms 198ms
+ ✓ src/features/events/BookDialog.test.tsx > BookDialog > shows the server message when booking fails 79ms
+
+ Test Files  13 passed (13)
+      Tests  109 passed (109)
+   Start at  00:09:55
+   Duration  6.63s (transform 1.76s, setup 13.32s, import 2.92s, tests 1.71s, environment 40.86s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   26.88 |    23.86 |   23.32 |   26.87 |                   
+ src               |       0 |      100 |       0 |       0 |                   
+  App.tsx          |       0 |      100 |       0 |       0 | 17-48             
+ src/api           |   13.55 |     7.14 |       5 |   17.39 |                   
+  client.ts        |   13.55 |     7.14 |       5 |   17.39 | 19,28-76,81-96    
+ src/auth          |    6.34 |    16.66 |    5.88 |    7.14 |                   
+  AuthContext.tsx  |    4.16 |        0 |       0 |    4.54 | 25-102            
+  guards.tsx       |   13.33 |    45.45 |      25 |   16.66 | 7-20,34-36        
+ src/city          |       0 |        0 |       0 |       0 |                   
+  CityContext.tsx  |       0 |        0 |       0 |       0 | 4-62              
+  CityPicker.tsx   |       0 |        0 |       0 |       0 | 22-87             
+ src/components    |   60.81 |    77.77 |   23.68 |   60.81 |                   
+  icons.tsx        |   60.81 |    77.77 |   23.68 |   60.81 | ...18,224,230,242 
+ ...ponents/layout |       0 |        0 |       0 |       0 |                   
+  AppLayout.tsx    |       0 |      100 |       0 |       0 | 7                 
+  AuthLayout.tsx   |       0 |      100 |       0 |       0 | 10                
+  Brand.tsx        |       0 |        0 |       0 |       0 | 5-14              
+  SiteFooter.tsx   |       0 |        0 |       0 |       0 | 9-52              
+  SiteHeader.tsx   |       0 |        0 |       0 |       0 | 10-173            
+ src/components/ui |   19.54 |    31.37 |   13.15 |   21.62 |                   
+  Badge.tsx        |       0 |        0 |       0 |       0 | 5-15              
+  Button.tsx       |     100 |     92.3 |     100 |     100 | 51                
+  Dialog.tsx       |    64.7 |    61.53 |      75 |   83.33 | 38-39             
+  Dropdown.tsx     |       0 |        0 |       0 |       0 | 14-65             
+  Field.tsx        |       0 |        0 |       0 |       0 | 4-78              
+  Segmented.tsx    |       0 |        0 |       0 |       0 | 10-19             
+  Skeleton.tsx     |       0 |        0 |       0 |       0 | 3-28              
+  States.tsx       |   33.33 |    30.76 |      20 |   33.33 | 7-43              
+  Toast.tsx        |       0 |        0 |       0 |       0 | 11-44             
+ ...features/admin |       0 |        0 |       0 |       0 |                   
+  AdminPage.tsx    |       0 |        0 |       0 |       0 | 20-325            
+  ...ormDialog.tsx |       0 |        0 |       0 |       0 | 20-160            
+ src/features/auth |       0 |        0 |       0 |       0 |                   
+  LoginPage.tsx    |       0 |        0 |       0 |       0 | 13-70             
+  RegisterPage.tsx |       0 |        0 |       0 |       0 | 14-88             
+ ...tures/bookings |       0 |        0 |       0 |       0 |                   
+  BookingStub.tsx  |       0 |        0 |       0 |       0 | 19-101            
+  ...kingsPage.tsx |       0 |        0 |       0 |       0 | 22-136            
+ ...eatures/events |   28.19 |     25.5 |      25 |   32.23 |                   
+  BookDialog.tsx   |   84.21 |    79.16 |   63.63 |   94.11 | 87,122            
+  EventCard.tsx    |     100 |    75.75 |     100 |     100 | ...-81,90,113-164 
+  ...tailsPage.tsx |       0 |        0 |       0 |       0 | 22-238            
+  EventFilters.tsx |       0 |        0 |       0 |       0 | 19-104            
+  EventsPage.tsx   |       0 |        0 |       0 |       0 | 21-239            
+ ...atures/landing |       0 |        0 |       0 |       0 |                   
+  LandingPage.tsx  |       0 |        0 |       0 |       0 | 35-539            
+ src/lib           |    84.8 |    86.88 |    78.2 |   85.71 |                   
+  eventImages.ts   |     100 |    91.66 |     100 |     100 | 30                
+  format.ts        |   97.14 |       85 |   92.85 |   96.42 | 28                
+  labels.ts        |     100 |       50 |     100 |     100 | 14                
+  saved.ts         |     100 |       75 |     100 |     100 | 8,13              
+  useNow.ts        |       0 |        0 |       0 |       0 | 5-10              
+  usePageTitle.ts  |       0 |        0 |       0 |       0 | 3-8               
+  useResource.ts   |       0 |        0 |       0 |       0 | 15-34             
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 26.88% ( 300/1116 )
+Branches     : 23.86% ( 216/905 )
+Functions    : 23.32% ( 94/403 )
+Lines        : 26.87% ( 254/945 )
+================================================================================

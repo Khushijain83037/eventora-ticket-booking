@@ -1,0 +1,177 @@
+
+ RUN  v4.1.12 backend
+      Coverage enabled with v8
+
+ ✓ tests/http/api.test.ts > HTTP API > auth > registers a user and returns 201 with the user and a token 108ms
+ ✓ tests/http/api.test.ts > HTTP API > auth > logs in with 200 13ms
+ ✓ tests/http/api.test.ts > HTTP API > auth > answers a wrong password with 401 and a JSON error 11ms
+ ✓ tests/http/api.test.ts > HTTP API > auth > answers invalid input with 400 and the field that is wrong 14ms
+ ✓ tests/http/api.test.ts > HTTP API > auth > answers a duplicate email with 409 15ms
+ ✓ tests/http/api.test.ts > HTTP API > auth > limits repeated login attempts with 429 34ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > GET /api/events needs a login 16ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > GET /api/events/search?name=a needs a login 20ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > POST /api/events needs a login 18ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > PUT /api/events/1 needs a login 17ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > DELETE /api/events/1 needs a login 15ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > POST /api/events/1/add-seats needs a login 15ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > POST /api/events/1/book needs a login 20ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > GET /api/bookings/me needs a login 18ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > POST /api/bookings/1/cancel needs a login 13ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > rejects a token that does not verify 12ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > rejects a valid token for a user who no longer exists 11ms
+ ✓ tests/http/api.test.ts > HTTP API > authentication on protected routes > rejects a token sent without the Bearer scheme 10ms
+ ✓ tests/http/api.test.ts > HTTP API > admin-only routes > POST /api/events is refused to a normal user with 403 11ms
+ ✓ tests/http/api.test.ts > HTTP API > admin-only routes > PUT /api/events/1 is refused to a normal user with 403 11ms
+ ✓ tests/http/api.test.ts > HTTP API > admin-only routes > DELETE /api/events/1 is refused to a normal user with 403 12ms
+ ✓ tests/http/api.test.ts > HTTP API > admin-only routes > POST /api/events/1/add-seats is refused to a normal user with 403 11ms
+ ✓ tests/http/api.test.ts > HTTP API > admin-only routes > trusts the role stored for the user, not the one written in the token 20ms
+ ✓ tests/http/api.test.ts > HTTP API > events > lets an admin create, update, add seats to and delete an event 25ms
+ ✓ tests/http/api.test.ts > HTTP API > events > lists and searches events for any logged-in user 23ms
+ ✓ tests/http/api.test.ts > HTTP API > events > answers a duplicate code with 409 18ms
+ ✓ tests/http/api.test.ts > HTTP API > events > answers a missing event with 404 10ms
+ ✓ tests/http/api.test.ts > HTTP API > bookings > books tickets with 201 and shows them in My bookings 18ms
+ ✓ tests/http/api.test.ts > HTTP API > bookings > answers too many tickets with 409 and keeps the seats 14ms
+ ✓ tests/http/api.test.ts > HTTP API > bookings > lets the owner cancel, and nobody else 36ms
+ ✓ tests/http/api.test.ts > HTTP API > protection > answers malformed JSON with 400, not a stack trace 15ms
+ ✓ tests/http/api.test.ts > HTTP API > protection > refuses a body larger than 10 kB with 413 16ms
+ ✓ tests/http/api.test.ts > HTTP API > protection > answers an unknown API route with a JSON 404 12ms
+ ✓ tests/http/api.test.ts > HTTP API > protection > hides unexpected errors behind a generic 500 15ms
+ ✓ tests/http/api.test.ts > HTTP API > protection > sends security headers and no X-Powered-By 15ms
+ ✓ tests/http/api.test.ts > HTTP API > protection > allows the configured frontend origin and no other 19ms
+ ✓ tests/integration/api.db.test.ts > API against the test database > stores a bcrypt hash, never the password 140ms
+ ✓ tests/integration/api.db.test.ts > API against the test database > issues a real JWT that the API accepts, and refuses a tampered one 51ms
+ ✓ tests/integration/api.db.test.ts > API against the test database > runs the whole flow: create, search, book, cancel, delete rules 143ms
+ ✓ tests/integration/api.db.test.ts > API against the test database > never oversells when many buyers race for the same seats 212ms
+ ✓ tests/integration/api.db.test.ts > API against the test database > returns seats only once when the same booking is cancelled twice at once 86ms
+ ✓ tests/integration/api.db.test.ts > API against the test database > enforces non-negative seats in the database itself 27ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > stores the event with a trimmed, upper-case code and trimmed text 10ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > accepts an https image or a bundled /images/ photo 1ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a code that another event already uses, whatever its case 1ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a missing code 2ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a code with spaces 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a code shorter than 3 characters 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a blank name 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a blank venue 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects an unknown category 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a date that is not a date 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a start time in the past 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a negative price 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a fractional price in cents 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a price sent as text 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects negative seats 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects fractional seats 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a javascript: image link 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > rejects a plain http image link 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > create > ignores an id sent in the body 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > list and search > lists every event, soonest first 1ms
+ ✓ tests/unit/event.service.test.ts > EventService > list and search > finds events by part of the name, ignoring case 1ms
+ ✓ tests/unit/event.service.test.ts > EventService > list and search > combines venue, category, date range and price range 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > list and search > rejects an unknown category 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > list and search > rejects a date that is not a date 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > list and search > rejects a negative price 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > list and search > rejects a minimum price above the maximum 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > list and search > rejects a start date after the end date 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > replaces the details of an event 1ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > lets an event keep its own code 1ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > rejects another event's code 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > answers not found for event id 999 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > answers not found for event id abc 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > answers not found for event id 0 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > answers not found for event id -1 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > answers not found for event id 1.5 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > leaves the seat count alone, so bookings made while the form was open are not undone 1ms
+ ✓ tests/unit/event.service.test.ts > EventService > update > validates the new details 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > addSeats > adds seats to the ones still on sale 1ms
+ ✓ tests/unit/event.service.test.ts > EventService > addSeats > rejects zero 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > addSeats > rejects a negative number 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > addSeats > rejects a fraction 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > addSeats > rejects text 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > addSeats > rejects nothing 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > addSeats > answers not found for a missing event 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > delete > removes an event nobody has booked 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > delete > keeps an event that has bookings, so booking history is not lost 0ms
+ ✓ tests/unit/event.service.test.ts > EventService > delete > answers not found for a missing event 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > creates a normal user and returns a token 5ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > never returns the password hash 2ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > stores a hash, not the plain password 1ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > ignores a role sent in the request, so nobody can register as admin 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > trims and lower-cases the email 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > rejects an email that is already registered, whatever its case 1ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > rejects a missing name 2ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > rejects a blank name 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > rejects an invalid email 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > rejects a password shorter than 8 characters 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > rejects a non-string password 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > rejects a password longer than 72 bytes 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > register > rejects no body at all 1ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > login > returns the user and a token for the right password 1ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > login > accepts the email in any case 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > login > rejects a wrong password 0ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > login > gives the same error for an unknown email, so accounts cannot be discovered 1ms
+ ✓ tests/unit/auth.service.test.ts > AuthService > login > rejects a request without credentials as invalid input 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > records the user, event, tickets, total, time and a confirmed status 8ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > takes the booked tickets off sale 1ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > can book every seat that is left 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > charges the price at the time of booking, even if the price changes later 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > refuses more tickets than the seats left 2ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > says the event is sold out when no seats are left 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > rejects zero tickets 1ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > rejects negative tickets 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > rejects a fraction of a ticket 1ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > rejects tickets sent as text 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > rejects no ticket count 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > rejects no body at all 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > refuses an event that has already started 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > answers not found for a missing event 1ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > book > never oversells when buyers race for the last seats 1ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > listMine > returns only the user's own bookings, newest first 1ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > cancel > cancels the booking and puts its tickets back on sale 1ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > cancel > refuses to cancel someone else's booking 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > cancel > refuses once the event has started 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > cancel > refuses to cancel the same booking twice 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > cancel > returns the seats only once when two cancels race 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > cancel > answers not found for booking id 999 0ms
+ ✓ tests/unit/booking.service.test.ts > BookingService > cancel > answers not found for booking id abc 0ms
+ ✓ tests/unit/jwt.test.ts > JwtTokenService > signs a token it can verify 6ms
+ ✓ tests/unit/jwt.test.ts > JwtTokenService > refuses a token signed with another secret 1ms
+ ✓ tests/unit/jwt.test.ts > JwtTokenService > refuses an expired token 1ms
+ ✓ tests/unit/jwt.test.ts > JwtTokenService > refuses an unsigned "none" token 1ms
+ ✓ tests/unit/jwt.test.ts > JwtTokenService > refuses a token with an unknown role or a bad subject 2ms
+ ✓ tests/unit/jwt.test.ts > JwtTokenService > refuses garbage 0ms
+ ✓ tests/unit/config.test.ts > loadConfig > reads settings with safe defaults 9ms
+ ✓ tests/unit/config.test.ts > loadConfig > refuses to start with a missing database URL 2ms
+ ✓ tests/unit/config.test.ts > loadConfig > refuses to start with a short JWT secret 0ms
+ ✓ tests/unit/config.test.ts > loadConfig > refuses to start with the placeholder JWT secret 0ms
+ ✓ tests/unit/config.test.ts > loadConfig > refuses to start with a weak bcrypt cost in production 1ms
+ ✓ tests/unit/config.test.ts > loadConfig > refuses to start with an unreadable token lifetime 0ms
+ ✓ tests/unit/config.test.ts > loadConfig > never puts a secret value in the error 0ms
+
+ Test Files  7 passed (7)
+      Tests  143 passed (143)
+   Start at  00:09:47
+   Duration  5.89s (transform 230ms, setup 0ms, import 2.13s, tests 1.47s, environment 1ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   89.93 |    75.31 |   95.83 |   92.75 |                   
+ src               |   79.16 |    43.75 |     100 |   84.21 |                   
+  composition.ts   |     100 |       50 |     100 |     100 | 23                
+  config.ts        |   72.22 |    42.85 |     100 |   78.57 | 57-59             
+ src/events        |   96.07 |     92.3 |     100 |   97.82 |                   
+  event.schemas.ts |   95.83 |    93.75 |     100 |   95.45 | 10                
+  event.service.ts |   96.15 |       90 |     100 |     100 | 47                
+ src/http          |   97.59 |    91.66 |      96 |     100 |                   
+  app.ts           |   97.59 |    91.66 |      96 |     100 | 32-110            
+ src/infra         |   71.76 |    46.93 |   89.28 |   76.71 |                   
+  ...positories.ts |   67.16 |    40.47 |    90.9 |   71.92 | ...88-100,109-116 
+  security.ts      |   88.88 |    85.71 |   83.33 |   93.75 | 13                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 89.93% ( 295/328 )
+Branches     : 75.31% ( 119/158 )
+Functions    : 95.83% ( 92/96 )
+Lines        : 92.75% ( 269/290 )
+================================================================================

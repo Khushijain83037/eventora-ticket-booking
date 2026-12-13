@@ -153,7 +153,7 @@ Every route except register, login and health needs `Authorization: Bearer <toke
 
 ## How it was built
 
-Test-first throughout: each rule started as a failing test in a `test: … (red)` commit, followed by a `feat: … (green)` commit that made it pass. `git log` tells the story in order. One example: a test against the real database showed that saving an edited event put back the seat count from when the form was opened, which would re-sell seats booked in the meantime. Commits `c2d3ae7` (red) and `23932dd` (green) fixed it.
+Test-first throughout: each rule started as a failing test in a `test: … (red)` commit, followed by a `feat: … (green)` commit that made it pass. `git log` tells the story in order. One example: a test against the real database showed that saving an edited event put back the seat count from when the form was opened, which would re-sell seats booked in the meantime. Commits `c09197a` (red) and `4c38cb8` (green) fixed it.
 
 ## My AI Usage
 

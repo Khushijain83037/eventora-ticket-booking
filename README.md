@@ -2,7 +2,7 @@
 
 Eventora is a full-stack ticket booking app built for the Incubyte TDD kata "Event Ticket Booking System". People sign up, browse and search upcoming events, book tickets and cancel bookings. Admins create, edit and delete events and release more seats.
 
-**Live demo:** _link added once deployed_ (the free API sleeps when idle, so the first request can take up to a minute).
+**Live demo:** https://eventora-ticket-booking.vercel.app (API: https://eventora-api-nx69.onrender.com/api/health) (the free API sleeps when idle, so the first request can take up to a minute).
 
 ![Home page](docs/screenshots/home.jpg)
 
